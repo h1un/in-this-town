@@ -28,7 +28,8 @@ export function Home() {
   const sample = useMemo(() => sampleShort(lang), [lang])
   const [mine, setMine] = useState<Short | null>(null)
   const [idea, setIdea] = useState("")
-  const [script, setScript] = useState("")
+  // null until the user writes or edits a script: then the box shows the sample short's lines
+  const [scriptText, setScript] = useState<string | null>(null)
   const [memo, setMemo] = useState("")
   const [busy, setBusy] = useState<"" | "writing" | "building" | "remaking">("")
   const [msg, setMsg] = useState("")
@@ -53,6 +54,8 @@ export function Home() {
   }, [])
 
   const short: Short = mine || { ...sample, shots: sample.shots, states: sample.shots.map((x): SceneState => (x.code ? "ai" : "rule")) }
+
+  const script = scriptText ?? linesOf(short.shots).join("\n")
 
   const errorText = (e: unknown) => t.errors[e instanceof ClientAiError ? e.code : "ai_failed"]
 
