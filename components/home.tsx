@@ -1,21 +1,24 @@
 "use client"
 
 import Link from "next/link"
-import { useCallback, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { ClientAiError, streamScenes, writeScript } from "@/lib/ai-client"
+import { textFields, undo as undoShot, withHist, writeField, type EditShot } from "@/lib/editor"
 import type { Engine } from "@/lib/engine/engine"
-import { sampleShort, type Shot } from "@/lib/engine/samples"
+import { sampleShort } from "@/lib/engine/samples"
 import { useLang } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { LangSwitch } from "@/components/lang-switch"
+import { SceneList, type SceneActions, type SceneState } from "@/components/scene-list"
 import { ShortsPlayer } from "@/components/shorts-player"
+import { Toast, useToast } from "@/components/toast"
 
-type SceneState = "rule" | "pending" | "ai" | "fail"
-type Short = { title: string; board: [string, string]; shots: Shot[]; states: SceneState[] }
+type Short = { title: string; board: [string, string]; shots: EditShot[]; states: SceneState[] }
 
 const secondsSince = (t0: number) => Math.round((Date.now() - t0) / 1000)
+const linesOf = (shots: EditShot[]) => shots.map((s) => s.say)
 
 export function Home() {
   const { lang, t } = useLang()
@@ -24,29 +27,43 @@ export function Home() {
   const [idea, setIdea] = useState("")
   const [script, setScript] = useState("")
   const [memo, setMemo] = useState("")
-  const [busy, setBusy] = useState<"" | "writing" | "building">("")
+  const [busy, setBusy] = useState<"" | "writing" | "building" | "remaking">("")
   const [msg, setMsg] = useState("")
   const [current, setCurrent] = useState(0)
+  const [open, setOpen] = useState(-1)
   const engineRef = useRef<Engine | null>(null)
   const spokenRef = useRef(new Map<string, string>())
+  const { toast, show, hide } = useToast()
 
+  const openRef = useRef(open)
+  useEffect(() => {
+    openRef.current = open
+  }, [open])
+  // a new engine (language change) keeps looping the open scene
   const onEngine = useCallback((e: Engine | null) => {
     engineRef.current = e
+    if (e && openRef.current >= 0) {
+      e.loop(openRef.current)
+      e.play(openRef.current)
+    }
   }, [])
 
-  const short = mine || { ...sample, states: sample.shots.map((): SceneState => "ai") }
+  const short: Short = mine || { ...sample, shots: sample.shots, states: sample.shots.map((x): SceneState => (x.code ? "ai" : "rule")) }
 
   const errorText = (e: unknown) => t.errors[e instanceof ClientAiError ? e.code : "ai_failed"]
 
+  // ---------- whole-short steps ----------
   // Plays a new short right away with word-rule staging; AI scenes replace it as they arrive.
   const loadRuleShots = (lines: string[], board: [string, string], title: string, state: SceneState) => {
     const engine = engineRef.current
     if (!engine) return null
-    const shots = engine.scriptToShots(lines.join("\n")).map((s) => ({ ...s, spoken: spokenRef.current.get(s.say) }))
+    const shots: EditShot[] = engine.scriptToShots(lines.join("\n")).map((s) => ({ ...s, spoken: spokenRef.current.get(s.say) }))
+    engine.loop(null)
     engine.setBoard(board[0], board[1])
     engine.setShots(shots)
     const next: Short = { title, board, shots, states: shots.map(() => state) }
     setMine(next)
+    setOpen(-1)
     return next
   }
 
@@ -125,6 +142,138 @@ export function Home() {
     }
   }
 
+  // ---------- scene editing ----------
+  // Editing the sample makes it yours.
+  const base = (): Short => mine || { ...short, shots: short.shots.map((s) => ({ ...s })) }
+
+  // Puts one changed scene into the list and the engine, and plays it. Returns the scene as the engine left it.
+  const putShot = (i: number, next: EditShot, state?: SceneState) => {
+    const cur = base()
+    const shots = cur.shots.slice()
+    const states = cur.states.slice()
+    shots[i] = next
+    if (state) states[i] = state
+    setMine({ ...cur, shots, states })
+    const engine = engineRef.current
+    if (engine) {
+      engine.replaceShot(i, next)
+      engine.play(i)
+    }
+    return next
+  }
+
+  const replaceAll = (shots: EditShot[], states: SceneState[], from: number) => {
+    const cur = base()
+    setMine({ ...cur, shots, states })
+    setScript(linesOf(shots).join("\n"))
+    engineRef.current?.setShots(shots, Math.max(0, Math.min(from, shots.length - 1)))
+  }
+
+  const actions: SceneActions = {
+    play(i) {
+      engineRef.current?.play(i)
+    },
+    toggle(i) {
+      const next = open === i ? -1 : i
+      setOpen(next)
+      engineRef.current?.loop(next < 0 ? null : next)
+      if (next >= 0) engineRef.current?.play(next)
+    },
+    // typing only changes the list; the engine gets it when the field loses focus
+    say(i, value) {
+      const cur = base()
+      const shots = cur.shots.slice()
+      const s = shots[i]
+      shots[i] = { ...s, say: value, spoken: s.spokenEdited ? s.spoken : undefined }
+      setMine({ ...cur, shots })
+    },
+    spoken(i, value) {
+      const cur = base()
+      const shots = cur.shots.slice()
+      shots[i] = { ...shots[i], spoken: value, spokenEdited: true }
+      setMine({ ...cur, shots })
+    },
+    commitText(i) {
+      const s = short.shots[i]
+      if (!s) return
+      setScript(linesOf(short.shots).join("\n"))
+      putShot(i, { ...s })
+    },
+    async remake(i, dir) {
+      if (busy) return
+      const prev = short.shots[i]
+      const engine = engineRef.current
+      if (!prev || !engine) return
+      const lines = linesOf(short.shots)
+      setBusy("remaking")
+      setMsg(t.ed.remaking(i + 1))
+      try {
+        let got: EditShot | null = null
+        await streamScenes({ lines, lang, memo, only: i, dir: dir.trim() }, (m) => {
+          if (!m.shot) return
+          const fb = engine.scriptToShots(lines.join("\n"))[i]
+          got = engine.shotFromAi(m.shot, prev.say, fb, prev)
+        })
+        if (!got) throw new ClientAiError("ai_failed")
+        const made: EditShot = withHist(got, prev)
+        if (dir.trim()) Object.assign(made, { read: dir.trim(), dirEdited: true })
+        putShot(i, made, "ai")
+        setMsg("")
+        show(t.ed.toastRemade(i + 1), () => {
+          const back = undoShot(made)
+          if (back) putShot(i, back)
+        })
+      } catch (e) {
+        setMsg(errorText(e))
+      } finally {
+        setBusy("")
+      }
+    },
+    field(i, k, value) {
+      const s = short.shots[i]
+      const f = s && textFields(s.code)[k]
+      if (!f || !s.code) return
+      const code = writeField(s.code, f, value)
+      if (code == null) return
+      const next = putShot(i, withHist({ ...s, code, edited: true }, s))
+      if (next.err) {
+        putShot(i, s)
+        show(t.ed.toastBadText)
+      }
+    },
+    cam(i, preset) {
+      const s = short.shots[i]
+      const engine = engineRef.current
+      if (!s || !engine || s.camSpec?.preset === preset) return
+      const c = s.camSpec || { preset }
+      putShot(i, withHist({ ...s, camSpec: { preset, target: c.target, at: c.at }, cam: engine.camFrom(preset, c.target, c.at), edited: true }, s))
+    },
+    undo(i) {
+      const s = short.shots[i]
+      const back = s && undoShot(s)
+      if (!back) return
+      putShot(i, back)
+      show(t.ed.toastUndone(i + 1))
+    },
+    remove(i) {
+      const cur = base()
+      const gone = cur.shots[i]
+      const goneState = cur.states[i]
+      const shots = cur.shots.filter((_, k) => k !== i)
+      const states = cur.states.filter((_, k) => k !== i)
+      setOpen(-1)
+      engineRef.current?.loop(null)
+      replaceAll(shots, states, i)
+      show(t.ed.toastDeleted(i + 1), () => {
+        const again = shots.slice()
+        const againStates = states.slice()
+        again.splice(i, 0, gone)
+        againStates.splice(i, 0, goneState)
+        replaceAll(again, againStates, i)
+      })
+    },
+  }
+
   return (
     <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 px-4 py-6">
       <header className="flex items-center justify-between gap-4">
@@ -148,97 +297,84 @@ export function Home() {
           />
         </div>
 
-        <section className="flex flex-col gap-5 rounded-2xl border bg-card p-5" aria-label={t.ideaLabel}>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="idea" className="font-semibold">
-              {t.ideaLabel}
-            </label>
-            <p className="text-sm text-muted-foreground">{t.ideaHint}</p>
-            <div className="flex flex-wrap gap-2">
-              <Input
-                id="idea"
-                value={idea}
-                maxLength={120}
-                placeholder={t.ideaPlaceholder}
-                autoComplete="off"
-                className="h-11 min-w-56 flex-1"
-                onChange={(e) => setIdea(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.nativeEvent.isComposing) onWrite()
-                }}
+        <div className="flex flex-col gap-5">
+          <section className="flex flex-col gap-5 rounded-2xl border bg-card p-5" aria-label={t.ideaLabel}>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="idea" className="font-semibold">
+                {t.ideaLabel}
+              </label>
+              <p className="text-sm text-muted-foreground">{t.ideaHint}</p>
+              <div className="flex flex-wrap gap-2">
+                <Input
+                  id="idea"
+                  value={idea}
+                  maxLength={120}
+                  placeholder={t.ideaPlaceholder}
+                  autoComplete="off"
+                  className="h-11 min-w-56 flex-1"
+                  onChange={(e) => setIdea(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing) onWrite()
+                  }}
+                />
+                <Button className="h-11" onClick={onWrite} disabled={!!busy}>
+                  {t.writeScript}
+                </Button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {t.ideaChips.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className="min-h-9 rounded-full border border-dashed px-3 text-sm hover:border-foreground"
+                    onClick={() => setIdea(c)}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label htmlFor="script" className="font-semibold">
+                {t.scriptLabel}
+              </label>
+              <p className="text-sm text-muted-foreground">{t.scriptHint}</p>
+              <textarea
+                id="script"
+                value={script}
+                spellCheck={false}
+                rows={7}
+                className="rounded-xl border bg-background px-3 py-2 leading-relaxed"
+                onChange={(e) => setScript(e.target.value)}
               />
-              <Button className="h-11" onClick={onWrite} disabled={!!busy}>
-                {t.writeScript}
-              </Button>
+              <label htmlFor="memo" className="mt-2 text-sm font-semibold">
+                {t.memoLabel}
+              </label>
+              <textarea
+                id="memo"
+                value={memo}
+                rows={2}
+                maxLength={400}
+                placeholder={t.memoPlaceholder}
+                className="rounded-xl border bg-background px-3 py-2 text-sm"
+                onChange={(e) => setMemo(e.target.value)}
+              />
+              <div className="flex flex-wrap items-center gap-3">
+                <Button className="h-11" onClick={onBuild} disabled={!!busy}>
+                  {t.makeScenes}
+                </Button>
+                <p className="text-sm text-muted-foreground" role="status">
+                  {msg}
+                </p>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {t.ideaChips.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className="min-h-9 rounded-full border border-dashed px-3 text-sm hover:border-foreground"
-                  onClick={() => setIdea(t.ideaPrefix + c)}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          </div>
+          </section>
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="script" className="font-semibold">
-              {t.scriptLabel}
-            </label>
-            <p className="text-sm text-muted-foreground">{t.scriptHint}</p>
-            <textarea
-              id="script"
-              value={script}
-              spellCheck={false}
-              rows={7}
-              className="rounded-xl border bg-background px-3 py-2 leading-relaxed"
-              onChange={(e) => setScript(e.target.value)}
-            />
-            <label htmlFor="memo" className="mt-2 text-sm font-semibold">
-              {t.memoLabel}
-            </label>
-            <textarea
-              id="memo"
-              value={memo}
-              rows={2}
-              maxLength={400}
-              placeholder={t.memoPlaceholder}
-              className="rounded-xl border bg-background px-3 py-2 text-sm"
-              onChange={(e) => setMemo(e.target.value)}
-            />
-            <div className="flex flex-wrap items-center gap-3">
-              <Button className="h-11" onClick={onBuild} disabled={!!busy}>
-                {t.makeScenes}
-              </Button>
-              <p className="text-sm text-muted-foreground" role="status">
-                {msg}
-              </p>
-            </div>
-          </div>
-
-          {mine && (
-            <ol className="flex flex-col gap-2">
-              {mine.shots.map((s, i) => (
-                <li
-                  key={i}
-                  className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-3 rounded-xl border p-2 data-[on=true]:border-primary"
-                  data-on={i === current}
-                >
-                  <span className="grid size-8 place-items-center rounded-lg bg-muted text-sm font-bold">{i + 1}</span>
-                  <span className="min-w-0">
-                    <span className="block truncate">{s.say}</span>
-                    <span className="block text-xs text-muted-foreground">{t.sceneState[mine.states[i]]}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
+          <SceneList shots={short.shots} states={short.states} current={current} open={open} busy={!!busy} actions={actions} />
+        </div>
       </main>
+      <Toast toast={toast} hide={hide} undoLabel={t.ed.undoBtn} />
     </div>
   )
 }

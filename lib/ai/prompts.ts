@@ -9,14 +9,12 @@ const LANG_RULE: Record<Lang, string> = {
 
 // ---------- writer: one-line idea -> script ----------
 export function writerPrompt(idea: string, lang: Lang) {
-  return `You write "In this town…" meme shorts: blocky characters, vertical video, deadpan narration. Turn the user's one-line idea into a script. Output JSON only.
-Format: {"title":"In this town …","board":{"top":"billboard top line, max 12 chars","big":"town rule keyword, max 12 chars"},"lines":[{"say":"on-screen caption","spoken":"text the narrator reads"}]}
-Structure (5-7 lines, 15-25 seconds total):
-Line 1: the rule, from the first frame. Start right away with "In this town…". No greeting or intro.
-Lines 2-4: three examples caused by that rule, each more absurd than the last. One line = one concrete action that can be drawn on screen.
-Next line: a hard cut, "Except me".
-Last 1-2 lines: the hero does the opposite. The last line is a flat, deadpan punchline.
-Rules: 3-9 words per line. Deadpan tone, no exclamation marks. Characters: the mayor, the villagers ("we"), and me (the hero). Never mock real people.
+  return `You write short vertical videos with blocky characters in a small town and deadpan narration. Turn the user's one-line idea into a script. Output JSON only.
+Format: {"title":"short title","board":{"top":"billboard top line, max 12 chars","big":"town rule keyword, max 12 chars"},"lines":[{"say":"on-screen caption","spoken":"text the narrator reads"}]}
+Length: 4-7 lines, 15-25 seconds total. No greeting or intro: the first line already shows the idea.
+There is no fixed structure. Follow the idea: lines usually get more absurd as they go, and the last line lands as a flat, deadpan punchline. One line = one concrete action that can be drawn on screen.
+Starting with "In this town…" or adding an "except me" twist is optional: only when it fits the idea.
+Rules: 3-9 words per line. Deadpan tone, no exclamation marks. Characters: the mayor, the villagers ("we"), and me (the hero), only as the idea needs them. Never mock real people.
 ${LANG_RULE[lang]}
 spoken: the same sentence as say, with numbers and symbols written out the way they are read (Korean: 2월14일 → 이월 십사일, 3개 → 세 개, 100% → 백 퍼센트; English: 3 → three, 100% → one hundred percent). If there are no numbers, copy say.
 
