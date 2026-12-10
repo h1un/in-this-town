@@ -92,7 +92,7 @@ const DICT = {
       empty: "No shorts yet. Make the first one!",
       sound: "Tap for sound",
       back: "Make yours",
-      open: "Stage",
+      open: "See all shorts",
     },
     errors: {
       signed_out: "Couldn't sign you in. Refresh and try again.",
@@ -186,7 +186,7 @@ const DICT = {
       empty: "아직 쇼츠가 없어. 첫 번째로 만들어 봐!",
       sound: "눌러서 소리 켜기",
       back: "만들러 가기",
-      open: "무대",
+      open: "모아 보기",
     },
     errors: {
       signed_out: "로그인을 못 했어. 새로고침하고 다시 해 줘.",

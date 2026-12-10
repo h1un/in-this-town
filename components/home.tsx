@@ -287,9 +287,9 @@ export function Home() {
         <span className="font-heading text-lg font-semibold">{t.appName}</span>
         <div className="flex items-center gap-3">
           <LangSwitch />
-          <Link href="/stage" className="text-sm underline-offset-4 hover:underline">
-            {t.st.open}
-          </Link>
+          <Button asChild size="sm">
+            <Link href="/stage">{t.st.open} →</Link>
+          </Button>
           <Link href="/auth/login" className="text-sm underline-offset-4 hover:underline">
             {t.signIn}
           </Link>
