@@ -39,7 +39,8 @@ export async function updateSession(request: NextRequest) {
   const user = data?.claims
 
   // Public: the home page (sample short). Visitors start making shorts with an anonymous sign-in.
-  const isPublic = request.nextUrl.pathname === '/'
+  // API routes check the user themselves and answer 401 instead of redirecting.
+  const isPublic = request.nextUrl.pathname === '/' || request.nextUrl.pathname.startsWith('/api/')
 
   if (
     !user &&

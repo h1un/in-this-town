@@ -2,30 +2,39 @@
 
 import { useEffect, useRef, useState } from "react"
 
+import { createVoice, ensureSession } from "@/lib/ai-client"
 import type { Engine } from "@/lib/engine/engine"
 import type { Shot } from "@/lib/engine/samples"
 import { useLang } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
 
 type Props = {
-  shots: Shot[]
-  board?: [string, string]
+  // what to load when the engine (re)starts; later changes go through the engine handle
+  initial: { shots: Shot[]; board?: [string, string] }
   badge?: string
+  onEngine?: (engine: Engine | null) => void
+  onShot?: (i: number) => void
 }
 
-// 9:16 stage that plays a list of shots with the three.js engine.
-export function ShortsPlayer({ shots, board, badge }: Props) {
+// 9:16 stage that plays shots with the three.js engine.
+export function ShortsPlayer({ initial, badge, onEngine, onShot }: Props) {
   const { lang, t } = useLang()
   const stageRef = useRef<HTMLDivElement>(null)
   const subRef = useRef<HTMLDivElement>(null)
   const barsRef = useRef<HTMLDivElement>(null)
   const engineRef = useRef<Engine | null>(null)
+  const latest = useRef({ initial, onEngine, onShot })
   const [playing, setPlaying] = useState(true)
   const [boxed, setBoxed] = useState(false)
+  const [sound, setSound] = useState(false)
   const [current, setCurrent] = useState(0)
   const [failed, setFailed] = useState(false)
 
-  // The world's signs and name tags depend on the language, so a new language builds a new engine.
+  useEffect(() => {
+    latest.current = { initial, onEngine, onShot }
+  })
+
+  // Signs and name tags depend on the language, so a new language builds a new engine.
   useEffect(() => {
     let alive = true
     import("@/lib/engine/engine")
@@ -36,22 +45,29 @@ export function ShortsPlayer({ shots, board, badge }: Props) {
           subEl: subRef.current,
           barsEl: barsRef.current,
           lang,
+          voice: createVoice(),
           on: (type, arg) => {
-            if (type === "shot") setCurrent(arg as number)
+            if (type !== "shot") return
+            setCurrent(arg as number)
+            latest.current.onShot?.(arg as number)
           },
         })
         engineRef.current = engine
-        if (board) engine.setBoard(board[0], board[1])
-        engine.setShots(shots.map((s) => ({ ...s })))
+        const { initial, onEngine } = latest.current
+        if (initial.board) engine.setBoard(initial.board[0], initial.board[1])
+        engine.setShots(initial.shots.map((s) => ({ ...s })))
         setPlaying(true)
+        setSound(false)
+        onEngine?.(engine)
       })
       .catch(() => setFailed(true))
     return () => {
       alive = false
+      latest.current.onEngine?.(null)
       engineRef.current?.dispose()
       engineRef.current = null
     }
-  }, [lang, shots, board])
+  }, [lang])
 
   const playAll = () => {
     engineRef.current?.play(0)
@@ -67,6 +83,18 @@ export function ShortsPlayer({ shots, board, badge }: Props) {
   const toggleCaptions = () => {
     engineRef.current?.setBoxed(!boxed)
     setBoxed(!boxed)
+  }
+  const toggleSound = async () => {
+    const e = engineRef.current
+    if (!e) return
+    if (sound) {
+      e.setSound(false)
+      setSound(false)
+      return
+    }
+    setSound(true)
+    await ensureSession().catch(() => {})
+    e.setSound(true)
   }
 
   return (
@@ -84,6 +112,9 @@ export function ShortsPlayer({ shots, board, badge }: Props) {
         <Button onClick={playAll}>{t.playAll}</Button>
         <Button variant="outline" onClick={togglePause} aria-pressed={!playing}>
           {playing ? t.pause : t.resume}
+        </Button>
+        <Button variant="outline" onClick={toggleSound} aria-pressed={sound}>
+          {sound ? t.soundOff : t.soundOn}
         </Button>
         <Button variant="outline" onClick={toggleCaptions} aria-pressed={boxed}>
           {boxed ? t.captionsLine : t.captionsWord}

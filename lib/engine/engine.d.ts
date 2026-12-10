@@ -4,6 +4,7 @@ export type EngineEvent = "shot" | "fail" | "voice"
 
 export type Engine = {
   setShots(shots: Shot[], from?: number): void
+  replaceShot(i: number, shot: Shot): void
   readonly shots: Shot[]
   readonly current: number
   readonly playing: boolean

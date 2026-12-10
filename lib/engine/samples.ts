@@ -13,6 +13,7 @@ export type Shot = {
   code?: string
   fb?: { act: { who: string; do: string }[]; fx?: string[] }
   seed?: number
+  spoken?: string
 }
 
 const LINES: Record<Lang, { lines: string[]; sign: string; cheer: string; board: [string, string] }> = {
