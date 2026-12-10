@@ -2,6 +2,7 @@
 
 // Browser side of the AI routes: anonymous sign-in, script, streamed scenes, and the engine's voice player.
 import { createClient } from "@/lib/supabase/client"
+import type { MayorStyle } from "@/lib/engine/engine"
 import type { Lang } from "@/lib/i18n"
 
 export type AiErrorCode = "signed_out" | "daily_limit" | "budget" | "busy" | "ai_failed" | "offline" | "empty"
@@ -40,6 +41,12 @@ export type Script = { title: string; board: { top: string; big: string }; lines
 export async function writeScript(idea: string, lang: Lang): Promise<Script> {
   await ensureSession()
   return (await post("/api/script", { idea, lang })).json()
+}
+
+// photo (data URL) → the mayor's closest blocky look
+export async function styleFromPhoto(image: string): Promise<MayorStyle> {
+  await ensureSession()
+  return (await (await post("/api/style", { image })).json()).style
 }
 
 export type SceneMsg = { i: number; shot?: unknown; board?: { top?: string; big?: string } | null; error?: AiErrorCode }

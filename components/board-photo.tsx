@@ -6,6 +6,17 @@ import { useLang } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
 
 export type BoardPhoto = { url: string; canvas: HTMLCanvasElement }
+export type LookState = "off" | "working" | "done" | "failed"
+
+// small JPEG for the AI to look at
+export const photoData = (p: BoardPhoto) => {
+  const k = Math.min(1, 384 / Math.max(p.canvas.width, p.canvas.height))
+  const c = document.createElement("canvas")
+  c.width = Math.round(p.canvas.width * k)
+  c.height = Math.round(p.canvas.height * k)
+  c.getContext("2d")!.drawImage(p.canvas, 0, 0, c.width, c.height)
+  return c.toDataURL("image/jpeg", 0.8)
+}
 
 // Reads the picked image in the browser and shrinks it; nothing is uploaded until the video is published.
 async function toPhoto(file: File): Promise<BoardPhoto> {
@@ -21,7 +32,19 @@ async function toPhoto(file: File): Promise<BoardPhoto> {
   return { url, canvas }
 }
 
-export function BoardPhotoPicker({ photo, onChange }: { photo: BoardPhoto | null; onChange: (p: BoardPhoto | null) => void }) {
+export function BoardPhotoPicker({
+  photo,
+  onChange,
+  look,
+  lookState,
+  onLook,
+}: {
+  photo: BoardPhoto | null
+  onChange: (p: BoardPhoto | null) => void
+  look: boolean
+  lookState: LookState
+  onLook: (on: boolean) => void
+}) {
   const { t } = useLang()
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -66,6 +89,15 @@ export function BoardPhotoPicker({ photo, onChange }: { photo: BoardPhoto | null
           }}
         />
       </div>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" className="mt-0.5 size-4" checked={look} onChange={(e) => onLook(e.target.checked)} />
+        <span>
+          <span className="font-medium">{t.ph.look}</span>
+          <span className="block text-muted-foreground">
+            {lookState === "working" ? t.ph.lookWorking : lookState === "done" ? t.ph.lookDone : lookState === "failed" ? t.ph.lookFailed : t.ph.lookHint}
+          </span>
+        </span>
+      </label>
     </div>
   )
 }

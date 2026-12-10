@@ -38,10 +38,17 @@ async function post(path: string, body: unknown) {
 
 export type ChatResult = { data: unknown; cents: number; tokensIn: number; tokensOut: number }
 
-export async function chatJson(prompt: string): Promise<ChatResult> {
+// image: optional data URL the model also looks at (low detail keeps it cheap)
+export async function chatJson(prompt: string, image?: string): Promise<ChatResult> {
+  const content = image
+    ? [
+        { type: "text", text: prompt },
+        { type: "image_url", image_url: { url: image, detail: "low" } },
+      ]
+    : prompt
   const body: Record<string, unknown> = {
     model: MODEL,
-    messages: [{ role: "user", content: prompt }],
+    messages: [{ role: "user", content }],
     response_format: { type: "json_object" },
   }
   if (EFFORT && EFFORT !== "none") body.reasoning_effort = EFFORT

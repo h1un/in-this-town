@@ -103,6 +103,11 @@ const DICT = {
       remove: "Remove",
       alt: "Billboard photo",
       publishNote: "The billboard photo will be public too. Only use a photo of you, or one you have permission to share.",
+      look: "Make the mayor look like the photo",
+      lookHint: "The AI looks at the photo and picks the mayor's hair, skin and clothes. The photo is sent to OpenAI for this.",
+      lookWorking: "Looking at the photo…",
+      lookDone: "Done. The mayor now looks like the photo.",
+      lookFailed: "Couldn't read the photo. Try another one.",
     },
     errors: {
       signed_out: "Couldn't sign you in. Refresh and try again.",
@@ -207,6 +212,11 @@ const DICT = {
       remove: "빼기",
       alt: "팻말 사진",
       publishNote: "팻말 사진도 같이 공개돼. 내 사진이나 허락받은 사진만 써 줘.",
+      look: "이장님도 사진처럼 꾸미기",
+      lookHint: "AI가 사진을 보고 이장님 머리·피부·옷을 골라 줘. 이때 사진이 OpenAI로 보내져.",
+      lookWorking: "사진 보는 중…",
+      lookDone: "됐어. 이장님이 사진처럼 바뀌었어.",
+      lookFailed: "사진을 못 읽었어. 다른 사진으로 해 줘.",
     },
     errors: {
       signed_out: "로그인을 못 했어. 새로고침하고 다시 해 줘.",

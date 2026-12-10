@@ -3,9 +3,9 @@
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
-import { ClientAiError, streamScenes, writeScript } from "@/lib/ai-client"
+import { ClientAiError, streamScenes, styleFromPhoto, writeScript } from "@/lib/ai-client"
 import { textFields, undo as undoShot, withHist, writeField, type EditShot } from "@/lib/editor"
-import type { Engine } from "@/lib/engine/engine"
+import type { Engine, MayorStyle } from "@/lib/engine/engine"
 import { sampleShort } from "@/lib/engine/samples"
 import { useLang } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
@@ -15,7 +15,7 @@ import { SceneList, type SceneActions, type SceneState } from "@/components/scen
 import { ShortsPlayer } from "@/components/shorts-player"
 import { Toast, useToast } from "@/components/toast"
 import { ExportPanel, type PublishState } from "@/components/export-panel"
-import { BoardPhotoPicker, type BoardPhoto } from "@/components/board-photo"
+import { BoardPhotoPicker, photoData, type BoardPhoto, type LookState } from "@/components/board-photo"
 import { publishShort } from "@/lib/publish"
 import type { Recording } from "@/lib/recorder"
 
@@ -43,6 +43,10 @@ export function Home() {
   const [pub, setPub] = useState<PublishState>("publishing")
   const [photo, setPhoto] = useState<BoardPhoto | null>(null)
   const photoRef = useRef<BoardPhoto | null>(null)
+  const [look, setLook] = useState(false)
+  const [lookState, setLookState] = useState<LookState>("off")
+  const styleRef = useRef<MayorStyle | null>(null)
+  const lookRun = useRef(0)
 
   const openRef = useRef(open)
   useEffect(() => {
@@ -52,6 +56,7 @@ export function Home() {
   const onEngine = useCallback((e: Engine | null) => {
     engineRef.current = e
     if (e && photoRef.current) e.setBoardPhoto(photoRef.current.canvas)
+    if (e && styleRef.current) e.setMayorStyle(styleRef.current)
     if (e && openRef.current >= 0) {
       e.loop(openRef.current)
       e.play(openRef.current)
@@ -63,6 +68,32 @@ export function Home() {
   const script = scriptText ?? linesOf(short.shots).join("\n")
 
   const errorText = (e: unknown) => t.errors[e instanceof ClientAiError ? e.code : "ai_failed"]
+
+  // the mayor's look from the photo (AI), or back to the default; a newer call wins
+  const setStyle = (st: MayorStyle | null) => {
+    styleRef.current = st
+    engineRef.current?.setMayorStyle(st)
+  }
+  const applyLook = async (p: BoardPhoto | null) => {
+    const run = ++lookRun.current
+    if (!p) {
+      setStyle(null)
+      setLookState("off")
+      return
+    }
+    setLookState("working")
+    try {
+      const st = await styleFromPhoto(photoData(p))
+      if (run !== lookRun.current) return
+      setStyle(st)
+      setLookState("done")
+    } catch (e) {
+      if (run !== lookRun.current) return
+      setStyle(null)
+      setLookState("failed")
+      if (e instanceof ClientAiError && e.code !== "ai_failed") show(errorText(e))
+    }
+  }
 
   // ---------- whole-short steps ----------
   // Plays a new short right away with word-rule staging; AI scenes replace it as they arrive.
@@ -381,6 +412,13 @@ export function Home() {
                 setPhoto(p)
                 photoRef.current = p
                 engineRef.current?.setBoardPhoto(p ? p.canvas : null)
+                applyLook(look ? p : null)
+              }}
+              look={look}
+              lookState={lookState}
+              onLook={(on) => {
+                setLook(on)
+                applyLook(on ? photo : null)
               }}
             />
 

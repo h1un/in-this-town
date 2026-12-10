@@ -19,6 +19,7 @@ export type Engine = {
   prepareVoices(): Promise<unknown>
   totalDuration(): number
   setBoardPhoto(img: HTMLImageElement | HTMLCanvasElement | null): void
+  setMayorStyle(style: MayorStyle | null): void
   scriptToShots(text: string): Shot[]
   shotFromAi(r: unknown, say: string, fb: Shot, old?: Shot): Shot
   camFrom(preset: string, target?: string, at?: number[]): Shot["cam"]
@@ -35,3 +36,15 @@ export function createEngine(opts: {
 }): Engine
 
 export function koSpoken(text: string): string
+
+export type MayorStyle = {
+  skin?: string
+  hair?: string
+  hairStyle?: "short" | "bob" | "curly" | "long" | "bald"
+  shirt?: string
+  pants?: string
+  shoes?: string
+  hat?: "crown" | "cap" | "none"
+  capColor?: string
+  outfit?: "hoodie" | "suit"
+}
