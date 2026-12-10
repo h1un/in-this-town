@@ -1,25 +1,49 @@
 "use client"
 
-import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
-import { ClientAiError, streamScenes, styleFromPhoto, writeScript } from "@/lib/ai-client"
-import { textFields, undo as undoShot, withHist, writeField, type EditShot } from "@/lib/editor"
+import {
+  ClientAiError,
+  streamScenes,
+  styleFromPhoto,
+  writeScript,
+} from "@/lib/ai-client"
+import {
+  textFields,
+  undo as undoShot,
+  withHist,
+  writeField,
+  type EditShot,
+} from "@/lib/editor"
 import type { Engine, MayorStyle } from "@/lib/engine/engine"
 import { sampleShort } from "@/lib/engine/samples"
 import { useLang } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { LangSwitch } from "@/components/lang-switch"
-import { SceneList, type SceneActions, type SceneState } from "@/components/scene-list"
+import {
+  SceneList,
+  type SceneActions,
+  type SceneState,
+} from "@/components/scene-list"
 import { ShortsPlayer } from "@/components/shorts-player"
 import { Toast, useToast } from "@/components/toast"
 import { ExportPanel, type PublishState } from "@/components/export-panel"
-import { BoardPhotoPicker, photoData, type BoardPhoto, type LookState } from "@/components/board-photo"
+import {
+  BoardPhotoPicker,
+  photoData,
+  type BoardPhoto,
+  type LookState,
+} from "@/components/board-photo"
 import { publishShort } from "@/lib/publish"
 import type { Recording } from "@/lib/recorder"
 
-type Short = { title: string; board: [string, string]; shots: EditShot[]; states: SceneState[] }
+type Short = {
+  title: string
+  board: [string, string]
+  shots: EditShot[]
+  states: SceneState[]
+}
 
 const secondsSince = (t0: number) => Math.round((Date.now() - t0) / 1000)
 const linesOf = (shots: EditShot[]) => shots.map((s) => s.say)
@@ -63,11 +87,16 @@ export function Home() {
     }
   }, [])
 
-  const short: Short = mine || { ...sample, shots: sample.shots, states: sample.shots.map((x): SceneState => (x.code ? "ai" : "rule")) }
+  const short: Short = mine || {
+    ...sample,
+    shots: sample.shots,
+    states: sample.shots.map((x): SceneState => (x.code ? "ai" : "rule")),
+  }
 
   const script = scriptText ?? linesOf(short.shots).join("\n")
 
-  const errorText = (e: unknown) => t.errors[e instanceof ClientAiError ? e.code : "ai_failed"]
+  const errorText = (e: unknown) =>
+    t.errors[e instanceof ClientAiError ? e.code : "ai_failed"]
 
   // the mayor's look from the photo (AI), or back to the default; a newer call wins
   const setStyle = (st: MayorStyle | null) => {
@@ -91,16 +120,24 @@ export function Home() {
       if (run !== lookRun.current) return
       setStyle(null)
       setLookState("failed")
-      if (e instanceof ClientAiError && e.code !== "ai_failed") show(errorText(e))
+      if (e instanceof ClientAiError && e.code !== "ai_failed")
+        show(errorText(e))
     }
   }
 
   // ---------- whole-short steps ----------
   // Plays a new short right away with word-rule staging; AI scenes replace it as they arrive.
-  const loadRuleShots = (lines: string[], board: [string, string], title: string, state: SceneState) => {
+  const loadRuleShots = (
+    lines: string[],
+    board: [string, string],
+    title: string,
+    state: SceneState
+  ) => {
     const engine = engineRef.current
     if (!engine) return null
-    const shots: EditShot[] = engine.scriptToShots(lines.join("\n")).map((s) => ({ ...s, spoken: spokenRef.current.get(s.say) }))
+    const shots: EditShot[] = engine
+      .scriptToShots(lines.join("\n"))
+      .map((s) => ({ ...s, spoken: spokenRef.current.get(s.say) }))
     engine.loop(null)
     engine.setBoard(board[0], board[1])
     engine.setShots(shots)
@@ -123,7 +160,8 @@ export function Home() {
     try {
       const res = await writeScript(text, lang)
       res.lines.forEach((l) => {
-        if (l.spoken && l.spoken !== l.say) spokenRef.current.set(l.say, l.spoken)
+        if (l.spoken && l.spoken !== l.say)
+          spokenRef.current.set(l.say, l.spoken)
       })
       const lines = res.lines.map((l) => l.say)
       setScript(lines.join("\n"))
@@ -148,19 +186,28 @@ export function Home() {
       return
     }
     if (busy) return
-    const base = loadRuleShots(lines, mine?.board || sample.board, mine?.title || lines[0], "pending")
+    const base = loadRuleShots(
+      lines,
+      mine?.board || sample.board,
+      mine?.title || lines[0],
+      "pending"
+    )
     if (!base) return
     setBusy("building")
     const t0 = Date.now()
     let done = 0
     let bad = 0
-    const tick = setInterval(() => setMsg(t.building(done, lines.length, secondsSince(t0))), 300)
+    const tick = setInterval(
+      () => setMsg(t.building(done, lines.length, secondsSince(t0))),
+      300
+    )
     try {
       await streamScenes({ lines, lang, memo }, (m) => {
         done++
         const engine = engineRef.current
         if (!engine) return
-        if (m.board && (m.board.top || m.board.big)) engine.setBoard(m.board.top, m.board.big)
+        if (m.board && (m.board.top || m.board.big))
+          engine.setBoard(m.board.top, m.board.big)
         const fb = base.shots[m.i]
         if (!fb) return
         const shot = m.shot ? engine.shotFromAi(m.shot, fb.say, fb, fb) : null
@@ -177,7 +224,13 @@ export function Home() {
       })
       setMsg(t.built(lines.length, secondsSince(t0), bad))
     } catch (e) {
-      setMine((prev) => prev && { ...prev, states: prev.states.map((s) => (s === "pending" ? "rule" : s)) })
+      setMine(
+        (prev) =>
+          prev && {
+            ...prev,
+            states: prev.states.map((s) => (s === "pending" ? "rule" : s)),
+          }
+      )
       setMsg(errorText(e))
     } finally {
       clearInterval(tick)
@@ -187,7 +240,8 @@ export function Home() {
 
   // ---------- scene editing ----------
   // Editing the sample makes it yours.
-  const base = (): Short => mine || { ...short, shots: short.shots.map((s) => ({ ...s })) }
+  const base = (): Short =>
+    mine || { ...short, shots: short.shots.map((s) => ({ ...s })) }
 
   // Puts one changed scene into the list and the engine, and plays it. Returns the scene as the engine left it.
   const putShot = (i: number, next: EditShot, state?: SceneState) => {
@@ -205,11 +259,18 @@ export function Home() {
     return next
   }
 
-  const replaceAll = (shots: EditShot[], states: SceneState[], from: number) => {
+  const replaceAll = (
+    shots: EditShot[],
+    states: SceneState[],
+    from: number
+  ) => {
     const cur = base()
     setMine({ ...cur, shots, states })
     setScript(linesOf(shots).join("\n"))
-    engineRef.current?.setShots(shots, Math.max(0, Math.min(from, shots.length - 1)))
+    engineRef.current?.setShots(
+      shots,
+      Math.max(0, Math.min(from, shots.length - 1))
+    )
   }
 
   const actions: SceneActions = {
@@ -227,7 +288,11 @@ export function Home() {
       const cur = base()
       const shots = cur.shots.slice()
       const s = shots[i]
-      shots[i] = { ...s, say: value, spoken: s.spokenEdited ? s.spoken : undefined }
+      shots[i] = {
+        ...s,
+        say: value,
+        spoken: s.spokenEdited ? s.spoken : undefined,
+      }
       setMine({ ...cur, shots })
     },
     commitText(i) {
@@ -246,14 +311,18 @@ export function Home() {
       setMsg(t.ed.remaking(i + 1))
       try {
         let got: EditShot | null = null
-        await streamScenes({ lines, lang, memo, only: i, dir: dir.trim() }, (m) => {
-          if (!m.shot) return
-          const fb = engine.scriptToShots(lines.join("\n"))[i]
-          got = engine.shotFromAi(m.shot, prev.say, fb, prev)
-        })
+        await streamScenes(
+          { lines, lang, memo, only: i, dir: dir.trim() },
+          (m) => {
+            if (!m.shot) return
+            const fb = engine.scriptToShots(lines.join("\n"))[i]
+            got = engine.shotFromAi(m.shot, prev.say, fb, prev)
+          }
+        )
         if (!got) throw new ClientAiError("ai_failed")
         const made: EditShot = withHist(got, prev)
-        if (dir.trim()) Object.assign(made, { read: dir.trim(), dirEdited: true })
+        if (dir.trim())
+          Object.assign(made, { read: dir.trim(), dirEdited: true })
         putShot(i, made, "ai")
         setMsg("")
         show(t.ed.toastRemade(i + 1), () => {
@@ -283,7 +352,18 @@ export function Home() {
       const engine = engineRef.current
       if (!s || !engine || s.camSpec?.preset === preset) return
       const c = s.camSpec || { preset }
-      putShot(i, withHist({ ...s, camSpec: { preset, target: c.target, at: c.at }, cam: engine.camFrom(preset, c.target, c.at), edited: true }, s))
+      putShot(
+        i,
+        withHist(
+          {
+            ...s,
+            camSpec: { preset, target: c.target, at: c.at },
+            cam: engine.camFrom(preset, c.target, c.at),
+            edited: true,
+          },
+          s
+        )
+      )
     },
     undo(i) {
       const s = short.shots[i]
@@ -336,14 +416,9 @@ export function Home() {
     <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 px-4 py-6">
       <header className="flex items-center justify-between gap-4">
         <span className="font-heading text-lg font-semibold">{t.appName}</span>
-        <div className="flex items-center gap-3">
-          <LangSwitch />
-          <Button asChild size="sm">
-            <Link href="/stage">{t.st.open} →</Link>
-          </Button>
-        </div>
+        <LangSwitch />
       </header>
-      <p className="text-balance text-muted-foreground">{t.tagline}</p>
+      <p className="text-balance break-keep text-muted-foreground">{t.tagline}</p>
 
       <main className="grid items-start gap-8 md:grid-cols-[auto_minmax(0,1fr)]">
         <div className="md:sticky md:top-4">
@@ -361,9 +436,17 @@ export function Home() {
 
         <div className="flex flex-col gap-5">
           {rec && (
-            <ExportPanel key={rec.at} rec={rec} state={pub} onRetry={() => publish(rec)} />
+            <ExportPanel
+              key={rec.at}
+              rec={rec}
+              state={pub}
+              onRetry={() => publish(rec)}
+            />
           )}
-          <section className="flex flex-col gap-5 rounded-2xl border bg-card p-5" aria-label={t.ideaLabel}>
+          <section
+            className="flex flex-col gap-5 rounded-2xl border bg-card p-5"
+            aria-label={t.ideaLabel}
+          >
             <div className="flex flex-col gap-2">
               <label htmlFor="idea" className="font-semibold">
                 {t.ideaLabel}
@@ -379,7 +462,8 @@ export function Home() {
                   className="h-11 min-w-56 flex-1"
                   onChange={(e) => setIdea(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.nativeEvent.isComposing) onWrite()
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing)
+                      onWrite()
                   }}
                 />
                 <Button className="h-11" onClick={onWrite} disabled={!!busy}>
@@ -400,23 +484,25 @@ export function Home() {
               </div>
             </div>
 
-            <BoardPhotoPicker
-              photo={photo}
-              onChange={(p) => {
-                setPhoto(p)
-                photoRef.current = p
-                engineRef.current?.setBoardPhoto(p ? p.canvas : null)
-                applyLook(look ? p : null)
-              }}
-              look={look}
-              lookState={lookState}
-              onLook={(on) => {
-                setLook(on)
-                applyLook(on ? photo : null)
-              }}
-            />
+            <div className="border-t pt-5">
+              <BoardPhotoPicker
+                photo={photo}
+                onChange={(p) => {
+                  setPhoto(p)
+                  photoRef.current = p
+                  engineRef.current?.setBoardPhoto(p ? p.canvas : null)
+                  applyLook(look ? p : null)
+                }}
+                look={look}
+                lookState={lookState}
+                onLook={(on) => {
+                  setLook(on)
+                  applyLook(on ? photo : null)
+                }}
+              />
+            </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 border-t pt-5">
               <label htmlFor="script" className="font-semibold">
                 {t.scriptLabel}
               </label>
@@ -452,7 +538,14 @@ export function Home() {
             </div>
           </section>
 
-          <SceneList shots={short.shots} states={short.states} current={current} open={open} busy={!!busy} actions={actions} />
+          <SceneList
+            shots={short.shots}
+            states={short.states}
+            current={current}
+            open={open}
+            busy={!!busy}
+            actions={actions}
+          />
         </div>
       </main>
       <Toast toast={toast} hide={hide} undoLabel={t.ed.undoBtn} />
