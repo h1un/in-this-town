@@ -40,10 +40,8 @@ export async function updateSession(request: NextRequest) {
 
   // Public: the home page (sample short) and the stage feed. Visitors start making shorts with an anonymous sign-in.
   // API routes check the user themselves and answer 401 instead of redirecting.
-  const isPublic =
-    request.nextUrl.pathname === '/' ||
-    request.nextUrl.pathname === '/stage' ||
-    request.nextUrl.pathname.startsWith('/api/')
+  // Only /protected needs a signed-in user; the app, stage, API and static files (e.g. /bgm) are open.
+  const isPublic = !request.nextUrl.pathname.startsWith('/protected')
 
   if (
     !user &&
