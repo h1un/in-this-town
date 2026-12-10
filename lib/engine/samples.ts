@@ -16,6 +16,7 @@ export type Shot = {
   fb?: { act: { who: string; do: string }[]; fx?: string[] }
   seed?: number
   spoken?: string
+  read?: string // the AI's note on what the scene shows
 }
 
 const BOARD: Record<Lang, [string, string]> = {

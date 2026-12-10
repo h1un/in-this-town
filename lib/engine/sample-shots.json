@@ -39,7 +39,8 @@
      }
     ]
    },
-   "seed": 20261210
+   "seed": 20261210,
+   "read": "광장 이장님 자리에 왕관 쓴 이장님이 서 있고, 옷 가슴엔 '천러'"
   },
   {
    "say": "이장님은 농구를 좋아해서 매일 농구를 해야함",
@@ -80,7 +81,8 @@
      }
     ]
    },
-   "seed": 20261211
+   "seed": 20261211,
+   "read": "농구장 골대 앞에서 이장님이 공을 들고 슛"
   },
   {
    "say": "2월14일은 발렌타인데이를 챙기는게 아니라 스테판커리 생일파티를 함",
@@ -132,7 +134,8 @@
      "confetti"
     ]
    },
-   "seed": 20261212
+   "seed": 20261212,
+   "read": "구석 하트보다 가운데 커리 생일 케이크가 더 크게 보이고 주민들이 파티를 함"
   },
   {
    "say": "커리는 우리마을에 온적은 없음",
@@ -168,7 +171,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261213
+   "seed": 20261213,
+   "read": "손님 자리가 비어 있고, 커리 역할 주민은 멀리 숨어 안 보임"
   },
   {
    "say": "이장님은 매일 요리사한테 연락해 음식을 배움",
@@ -209,7 +213,8 @@
      }
     ]
    },
-   "seed": 20261214
+   "seed": 20261214,
+   "read": "부엌에서 이장님이 전화, 맞은편엔 요리사와 웍·음식 소품"
   },
   {
    "say": "새벽에도 연락하고 집에도 초대함",
@@ -245,7 +250,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261215
+   "seed": 20261215,
+   "read": "새벽 부엌에서 이장님이 전화하고, 요리사가 집으로 찾아옴"
   },
   {
    "say": "그래서 음식점이 문을 다 닫음 줴줴이야",
@@ -281,7 +287,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261216
+   "seed": 20261216,
+   "read": "중국집 셔터가 닫히고 '음식점 휴무' 표지, 앞의 내가 울상으로 외침"
   },
   {
    "say": "대신에 이장님이 우리를 위해 요리를 해줌",
@@ -322,7 +329,8 @@
      }
     ]
    },
-   "seed": 20261217
+   "seed": 20261217,
+   "read": "부엌 가스레인지 앞에서 이장님이 요리, 옆엔 토달볶·청경채·밥이 놓여 있고 주민들은 기다림"
   },
   {
    "say": "토달볶 청경채볶음 이것저것 해줌",
@@ -358,7 +366,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261218
+   "seed": 20261218,
+   "read": "부엌 가스레인지 앞에서 이장님이 요리, 옆에 토달볶·청경채볶음 접시"
   },
   {
    "say": "이장님이 음식 만드는걸 너무 좋아하고 맛있게 먹는걸 보면 기뻐해서",
@@ -399,7 +408,8 @@
      }
     ]
    },
-   "seed": 20261219
+   "seed": 20261219,
+   "read": "부엌에 음식이 차려지고 주민들이 먹자, 이장님이 활짝 웃으며 하트를 띄움"
   },
   {
    "say": "주민들은 배불러도 맛있게 계속 먹어야함",
@@ -440,7 +450,8 @@
      }
     ]
    },
-   "seed": 20261220
+   "seed": 20261220,
+   "read": "식탁 위 음식 앞에서 주민들이 배불러 땀 흘리면서도 계속 먹는다"
   },
   {
    "say": "반응안해주면 삐져서 그다음부터는 요리안해줌",
@@ -476,7 +487,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261221
+   "seed": 20261221,
+   "read": "무표정 주민들 앞에서 이장님이 삐지고, 가스레인지 옆엔 웍만 덩그러니"
   },
   {
    "say": "요리해줬으니 설거지는 우리보고 하라 함",
@@ -512,7 +524,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261222
+   "seed": 20261222,
+   "read": "개수대 앞 주민이 설거지 더미를 씻고, 이장님이 옆에서 가리키며 '설거지' 말풍선"
   }
  ],
  "en": [
@@ -555,7 +568,8 @@
      }
     ]
    },
-   "seed": 20261210
+   "seed": 20261210,
+   "read": "The crowned mayor stands at his spot in the plaza, 'Chenle' on his shirt"
   },
   {
    "say": "He loves basketball, so we play every single day",
@@ -591,7 +605,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261211
+   "seed": 20261211,
+   "read": "The mayor shoots a basketball in front of the hoop on the court"
   },
   {
    "say": "On Feb 14 we skip Valentine's and throw Stephen Curry a birthday party",
@@ -643,7 +658,8 @@
      "confetti"
     ]
    },
-   "seed": 20261212
+   "seed": 20261212,
+   "read": "A big Curry birthday cake in the middle, bigger than the heart in the corner, and villagers partying"
   },
   {
    "say": "Curry has never been to our town",
@@ -679,7 +695,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261213
+   "seed": 20261213,
+   "read": "The guest seat is empty, and the villager playing Curry hides far away out of sight"
   },
   {
    "say": "Every day the mayor calls a chef to learn cooking",
@@ -720,7 +737,8 @@
      }
     ]
    },
-   "seed": 20261214
+   "seed": 20261214,
+   "read": "The mayor on the phone in the kitchen, the chef across from him with a wok and food props"
   },
   {
    "say": "He calls at dawn and invites them home too",
@@ -756,7 +774,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261215
+   "seed": 20261215,
+   "read": "The mayor on the phone in the kitchen at dawn, and the chef comes over to his house"
   },
   {
    "say": "So every restaurant closed. Jwejwe-iya",
@@ -792,7 +811,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261216
+   "seed": 20261216,
+   "read": "The Chinese restaurant shutters are down with an 'ALL CLOSED' sign, and I cry out in front"
   },
   {
    "say": "Instead, the mayor cooks for us",
@@ -833,7 +853,8 @@
      }
     ]
    },
-   "seed": 20261217
+   "seed": 20261217,
+   "read": "The mayor cooks at the stove, tomato egg, bok choy and rice beside him, villagers waiting"
   },
   {
    "say": "Tomato egg, stir-fried bok choy, a bit of everything",
@@ -869,7 +890,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261218
+   "seed": 20261218,
+   "read": "The mayor cooks at the stove, plates of tomato egg and stir-fried bok choy beside him"
   },
   {
    "say": "He loves cooking and lights up when we eat well",
@@ -905,7 +927,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261219
+   "seed": 20261219,
+   "read": "Food is served in the kitchen, villagers eat, and the mayor beams with floating hearts"
   },
   {
    "say": "So we keep eating even when we're full",
@@ -941,7 +964,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261220
+   "seed": 20261220,
+   "read": "Villagers keep eating at the table, full and sweating"
   },
   {
    "say": "No reaction and he sulks, then stops cooking",
@@ -977,7 +1001,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261221
+   "seed": 20261221,
+   "read": "The mayor sulks in front of blank-faced villagers, only a wok left by the stove"
   },
   {
    "say": "He cooked, so he tells us to do the dishes",
@@ -1013,7 +1038,8 @@
    "fb": {
     "act": []
    },
-   "seed": 20261222
+   "seed": 20261222,
+   "read": "A villager scrubs a pile of dishes at the sink while the mayor points, with a 'Dishes' bubble"
   }
  ]
 }
