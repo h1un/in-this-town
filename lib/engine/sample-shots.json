@@ -259,36 +259,36 @@
    "min": 3.6,
    "cam": {
     "from": [
-     0.2,
-     4,
-     14.5
+     -1.6,
+     3.3,
+     7.0
     ],
     "to": [
-     1.4,
-     3.4,
-     11.5
+     -0.6,
+     3.0,
+     6.4
     ],
     "look": [
-     6.8,
-     2,
-     3.8
+     9.3,
+     2.5,
+     5.6
     ]
    },
    "camSpec": {
     "preset": "shops",
     "target": "hero",
     "at": [
-     9.4,
-     6
+     6.0,
+     4.9
     ]
    },
    "act": [],
-   "code": "api.shops('closed');\napi.sign('음식점 휴무', 9.4, 8.2, '#8b0000', '#ffffff').face(9.4, 16);\napi.hero.setPos(6.2, 0, 3.2);\napi.hero.face(6.2, 13.2);\napi.hero.point(api.mayor);\napi.hero.say('줴줴이야');\napi.hero.expr('sad');\napi.hero.emote('tear', 2);",
+   "code": "api.shops('closed'); api.hero.setPos(6.0, 0, 4.9); api.hero.face(-0.6, 6.4); api.hero.expr('sad'); api.hero.emote('tear', 2);",
    "fb": {
     "act": []
    },
    "seed": 20261216,
-   "read": "중국집 셔터가 닫히고 '음식점 휴무' 표지, 앞의 내가 울상으로 외침"
+   "read": "중국집 셔터가 내려가 '휴무'가 붙어 있고, 그 앞에서 내가 울상"
   },
   {
    "say": "대신에 이장님이 우리를 위해 요리를 해줌",
@@ -783,36 +783,36 @@
    "min": 3.6,
    "cam": {
     "from": [
-     0.2,
-     4,
-     14.5
+     -1.6,
+     3.3,
+     7.0
     ],
     "to": [
-     1.4,
-     3.4,
-     11.5
+     -0.6,
+     3.0,
+     6.4
     ],
     "look": [
-     6.8,
-     2,
-     3.8
+     9.3,
+     2.5,
+     5.6
     ]
    },
    "camSpec": {
     "preset": "shops",
     "target": "hero",
     "at": [
-     9.4,
-     6
+     6.0,
+     4.9
     ]
    },
    "act": [],
-   "code": "api.shops('closed');\napi.sign('ALL CLOSED', 9.4, 8.2, '#8b0000', '#ffffff').face(9.4, 16);\napi.hero.setPos(6.2, 0, 3.2);\napi.hero.face(6.2, 13.2);\napi.hero.point(api.mayor);\napi.hero.say('Jwejwe-iya');\napi.hero.expr('sad');\napi.hero.emote('tear', 2);",
+   "code": "api.shops('closed'); api.hero.setPos(6.0, 0, 4.9); api.hero.face(-0.6, 6.4); api.hero.expr('sad'); api.hero.emote('tear', 2);",
    "fb": {
     "act": []
    },
    "seed": 20261216,
-   "read": "The Chinese restaurant shutters are down with an 'ALL CLOSED' sign, and I cry out in front"
+   "read": "The Chinese restaurant's shutter is down with a CLOSED notice, and I'm in tears in front of it"
   },
   {
    "say": "Instead, the mayor cooks for us",

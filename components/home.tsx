@@ -2,12 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
-import {
-  ClientAiError,
-  streamScenes,
-  styleFromPhoto,
-  writeScript,
-} from "@/lib/ai-client"
+import { ClientAiError, streamScenes, styleFromPhoto } from "@/lib/ai-client"
 import {
   textFields,
   undo as undoShot,
@@ -19,7 +14,6 @@ import type { Engine, MayorStyle } from "@/lib/engine/engine"
 import { sampleShort } from "@/lib/engine/samples"
 import { useLang } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { LangSwitch } from "@/components/lang-switch"
 import {
   SceneList,
@@ -28,14 +22,13 @@ import {
 } from "@/components/scene-list"
 import { ShortsPlayer } from "@/components/shorts-player"
 import { Toast, useToast } from "@/components/toast"
-import { ExportPanel, type PublishState } from "@/components/export-panel"
+import { ExportPanel } from "@/components/export-panel"
 import {
   BoardPhotoPicker,
   photoData,
   type BoardPhoto,
   type LookState,
 } from "@/components/board-photo"
-import { publishShort } from "@/lib/publish"
 import type { Recording } from "@/lib/recorder"
 
 type Short = {
@@ -52,11 +45,10 @@ export function Home() {
   const { lang, t } = useLang()
   const sample = useMemo(() => sampleShort(lang), [lang])
   const [mine, setMine] = useState<Short | null>(null)
-  const [idea, setIdea] = useState("")
   // null until the user writes or edits a script: then the box shows the sample short's lines
   const [scriptText, setScript] = useState<string | null>(null)
   const [memo, setMemo] = useState("")
-  const [busy, setBusy] = useState<"" | "writing" | "building" | "remaking">("")
+  const [busy, setBusy] = useState<"" | "building" | "remaking">("")
   const [msg, setMsg] = useState("")
   const [current, setCurrent] = useState(0)
   const [open, setOpen] = useState(-1)
@@ -64,7 +56,6 @@ export function Home() {
   const spokenRef = useRef(new Map<string, string>())
   const { toast, show, hide } = useToast()
   const [rec, setRec] = useState<Recording | null>(null)
-  const [pub, setPub] = useState<PublishState>("publishing")
   const [photo, setPhoto] = useState<BoardPhoto | null>(null)
   const photoRef = useRef<BoardPhoto | null>(null)
   const [look, setLook] = useState(false)
@@ -145,34 +136,6 @@ export function Home() {
     setMine(next)
     setOpen(-1)
     return next
-  }
-
-  const onWrite = async () => {
-    const text = idea.trim()
-    if (!text) {
-      setMsg(t.needIdea)
-      return
-    }
-    if (busy) return
-    setBusy("writing")
-    const t0 = Date.now()
-    const tick = setInterval(() => setMsg(t.writing(secondsSince(t0))), 300)
-    try {
-      const res = await writeScript(text, lang)
-      res.lines.forEach((l) => {
-        if (l.spoken && l.spoken !== l.say)
-          spokenRef.current.set(l.say, l.spoken)
-      })
-      const lines = res.lines.map((l) => l.say)
-      setScript(lines.join("\n"))
-      loadRuleShots(lines, [res.board.top, res.board.big], res.title, "rule")
-      setMsg(t.wrote(lines.length, secondsSince(t0)))
-    } catch (e) {
-      setMsg(errorText(e))
-    } finally {
-      clearInterval(tick)
-      setBusy("")
-    }
   }
 
   const onBuild = async () => {
@@ -392,25 +355,6 @@ export function Home() {
   }
 
   // exporting goes straight to the stage, no extra confirm
-  const publish = async (r: Recording) => {
-    setPub("publishing")
-    const engine = engineRef.current
-    try {
-      await publishShort({
-        rec: r,
-        idea,
-        title: short.title,
-        lang,
-        board: short.board,
-        shots: short.shots,
-        durationOf: (x) => (engine ? engine.durationOf(x) : 3),
-      })
-      setPub("done")
-    } catch (e) {
-      console.error("publish failed", e)
-      setPub("failed")
-    }
-  }
 
   return (
     <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 px-4 py-6">
@@ -418,7 +362,9 @@ export function Home() {
         <span className="font-heading text-lg font-semibold">{t.appName}</span>
         <LangSwitch />
       </header>
-      <p className="text-balance break-keep text-muted-foreground">{t.tagline}</p>
+      <p className="text-balance break-keep text-muted-foreground">
+        {t.tagline}
+      </p>
 
       <main className="grid items-start gap-8 md:grid-cols-[auto_minmax(0,1fr)]">
         <div className="md:sticky md:top-4">
@@ -427,82 +373,17 @@ export function Home() {
             badge={mine ? undefined : t.sample}
             onEngine={onEngine}
             onShot={setCurrent}
-            onRecorded={(r) => {
-              setRec(r)
-              publish(r)
-            }}
+            onRecorded={setRec}
           />
         </div>
 
         <div className="flex flex-col gap-5">
-          {rec && (
-            <ExportPanel
-              key={rec.at}
-              rec={rec}
-              state={pub}
-              onRetry={() => publish(rec)}
-            />
-          )}
+          {rec && <ExportPanel key={rec.at} rec={rec} />}
           <section
             className="flex flex-col gap-5 rounded-2xl border bg-card p-5"
-            aria-label={t.ideaLabel}
+            aria-label={t.scriptLabel}
           >
             <div className="flex flex-col gap-2">
-              <label htmlFor="idea" className="font-semibold">
-                {t.ideaLabel}
-              </label>
-              <p className="text-sm text-muted-foreground">{t.ideaHint}</p>
-              <div className="flex flex-wrap gap-2">
-                <Input
-                  id="idea"
-                  value={idea}
-                  maxLength={120}
-                  placeholder={t.ideaPlaceholder}
-                  autoComplete="off"
-                  className="h-11 min-w-56 flex-1"
-                  onChange={(e) => setIdea(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.nativeEvent.isComposing)
-                      onWrite()
-                  }}
-                />
-                <Button className="h-11" onClick={onWrite} disabled={!!busy}>
-                  {t.writeScript}
-                </Button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {t.ideaChips.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    className="min-h-9 rounded-full border border-dashed px-3 text-sm hover:border-foreground"
-                    onClick={() => setIdea(c)}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="border-t pt-5">
-              <BoardPhotoPicker
-                photo={photo}
-                onChange={(p) => {
-                  setPhoto(p)
-                  photoRef.current = p
-                  engineRef.current?.setBoardPhoto(p ? p.canvas : null)
-                  applyLook(look ? p : null)
-                }}
-                look={look}
-                lookState={lookState}
-                onLook={(on) => {
-                  setLook(on)
-                  applyLook(on ? photo : null)
-                }}
-              />
-            </div>
-
-            <div className="flex flex-col gap-2 border-t pt-5">
               <label htmlFor="script" className="font-semibold">
                 {t.scriptLabel}
               </label>
@@ -535,6 +416,23 @@ export function Home() {
                   {msg}
                 </p>
               </div>
+            </div>
+            <div className="border-t pt-5">
+              <BoardPhotoPicker
+                photo={photo}
+                onChange={(p) => {
+                  setPhoto(p)
+                  photoRef.current = p
+                  engineRef.current?.setBoardPhoto(p ? p.canvas : null)
+                  applyLook(look ? p : null)
+                }}
+                look={look}
+                lookState={lookState}
+                onLook={(on) => {
+                  setLook(on)
+                  applyLook(on ? photo : null)
+                }}
+              />
             </div>
           </section>
 
