@@ -4,6 +4,8 @@
 
 Live: https://in-this-town-supabase.vercel.app · Stage: https://in-this-town-supabase.vercel.app/stage
 
+![In This Town: the sample short playing next to the idea and script editor](docs/images/screenshot.png)
+
 In This Town makes 9:16 shorts about a tiny blocky town. You type one idea, and the AI writes a short script, then writes **code** for every scene. A three.js engine runs that code in your browser, with deadpan narration and word-by-word captions. When something looks off, you fix just that scene, export the video, and publish it to a shared stage that updates live.
 
 Built in 90 minutes for Supabase Builder Day (Seoul, 2026-12-10).
