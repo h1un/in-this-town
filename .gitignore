@@ -40,3 +40,5 @@ next-env.d.ts
 
 # private notes
 _private/
+
+!.env.example
