@@ -14,7 +14,7 @@ import { LangSwitch } from "@/components/lang-switch"
 import { SceneList, type SceneActions, type SceneState } from "@/components/scene-list"
 import { ShortsPlayer } from "@/components/shorts-player"
 import { Toast, useToast } from "@/components/toast"
-import { ExportPanel } from "@/components/export-panel"
+import { ExportPanel, type PublishState } from "@/components/export-panel"
 import { BoardPhotoPicker, type BoardPhoto } from "@/components/board-photo"
 import { publishShort } from "@/lib/publish"
 import type { Recording } from "@/lib/recorder"
@@ -40,6 +40,7 @@ export function Home() {
   const spokenRef = useRef(new Map<string, string>())
   const { toast, show, hide } = useToast()
   const [rec, setRec] = useState<Recording | null>(null)
+  const [pub, setPub] = useState<PublishState>("publishing")
   const [photo, setPhoto] = useState<BoardPhoto | null>(null)
   const photoRef = useRef<BoardPhoto | null>(null)
 
@@ -285,6 +286,27 @@ export function Home() {
     },
   }
 
+  // exporting goes straight to the stage, no extra confirm
+  const publish = async (r: Recording) => {
+    setPub("publishing")
+    const engine = engineRef.current
+    try {
+      await publishShort({
+        rec: r,
+        idea,
+        title: short.title,
+        lang,
+        board: short.board,
+        shots: short.shots,
+        durationOf: (x) => (engine ? engine.durationOf(x) : 3),
+      })
+      setPub("done")
+    } catch (e) {
+      console.error("publish failed", e)
+      setPub("failed")
+    }
+  }
+
   return (
     <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 px-4 py-6">
       <header className="flex items-center justify-between gap-4">
@@ -294,9 +316,6 @@ export function Home() {
           <Button asChild size="sm">
             <Link href="/stage">{t.st.open} →</Link>
           </Button>
-          <Link href="/auth/login" className="text-sm underline-offset-4 hover:underline">
-            {t.signIn}
-          </Link>
         </div>
       </header>
       <p className="text-balance text-muted-foreground">{t.tagline}</p>
@@ -308,29 +327,16 @@ export function Home() {
             badge={mine ? undefined : t.sample}
             onEngine={onEngine}
             onShot={setCurrent}
-            onRecorded={setRec}
+            onRecorded={(r) => {
+              setRec(r)
+              publish(r)
+            }}
           />
         </div>
 
         <div className="flex flex-col gap-5">
           {rec && (
-            <ExportPanel
-              key={rec.at}
-              rec={rec}
-              note={photo ? t.ph.publishNote : undefined}
-              onPublish={async () => {
-                const engine = engineRef.current
-                await publishShort({
-                  rec,
-                  idea,
-                  title: short.title,
-                  lang,
-                  board: short.board,
-                  shots: short.shots,
-                  durationOf: (x) => (engine ? engine.durationOf(x) : 3),
-                })
-              }}
-            />
+            <ExportPanel key={rec.at} rec={rec} state={pub} onRetry={() => publish(rec)} />
           )}
           <section className="flex flex-col gap-5 rounded-2xl border bg-card p-5" aria-label={t.ideaLabel}>
             <div className="flex flex-col gap-2">

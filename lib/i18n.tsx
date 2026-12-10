@@ -72,7 +72,7 @@ const DICT = {
     ex: {
       export: "Export & publish",
       recording: (s: number, total: number) => `Recording… ${s} / ${total}s`,
-      recordNote: "It records in real time, from the start, with captions and voice.",
+      recordNote: "It records in real time from the start, with captions and sound, then goes straight up on the stage.",
       done: "Your video is ready.",
       download: "Download",
       publish: "Publish to the stage",
@@ -84,6 +84,7 @@ const DICT = {
       openStage: "Open the stage",
       noRecorder: "This browser can't record video. Try Chrome or Safari.",
       failed: "Couldn't publish. Try again.",
+      retry: "Try again",
     },
     st: {
       title: "In This Town · Stage",
@@ -96,7 +97,7 @@ const DICT = {
     },
     ph: {
       label: "Mayor's billboard photo (optional)",
-      hint: "Puts a photo on the mayor's billboard. It only shows in scenes where the billboard is on screen, and it's recorded into the video.",
+      hint: "Puts a photo on the mayor's billboard. It only shows in scenes where the billboard is on screen. Exported videos go public on the stage, so only use a photo of you or one you have permission to share.",
       pick: "Choose a photo",
       change: "Change photo",
       remove: "Remove",
@@ -175,7 +176,7 @@ const DICT = {
     ex: {
       export: "내보내고 무대에 올리기",
       recording: (s: number, total: number) => `녹화 중… ${s} / ${total}초`,
-      recordNote: "처음부터 실시간으로 녹화해. 자막과 목소리가 같이 들어가.",
+      recordNote: "처음부터 실시간으로 녹화해. 자막과 소리가 같이 들어가고, 끝나면 바로 무대에 올라가.",
       done: "영상이 준비됐어.",
       download: "내려받기",
       publish: "무대에 올리기",
@@ -187,6 +188,7 @@ const DICT = {
       openStage: "무대 보기",
       noRecorder: "이 브라우저는 영상 녹화가 안 돼. 크롬이나 사파리로 해 줘.",
       failed: "올리지 못했어. 다시 해 줘.",
+      retry: "다시 올리기",
     },
     st: {
       title: "In This Town · 무대",
@@ -199,7 +201,7 @@ const DICT = {
     },
     ph: {
       label: "이장님 팻말 사진 (선택)",
-      hint: "이장님 팻말에 사진을 넣어. 팻말이 화면에 나오는 장면에서만 보이고, 영상에도 그대로 찍혀.",
+      hint: "이장님 팻말에 사진을 넣어. 팻말이 화면에 나오는 장면에서만 보여. 내보낸 영상은 무대에 공개되니까 내 사진이나 허락받은 사진만 써 줘.",
       pick: "사진 고르기",
       change: "사진 바꾸기",
       remove: "빼기",
