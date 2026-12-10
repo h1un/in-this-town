@@ -42,3 +42,6 @@ next-env.d.ts
 _private/
 
 !.env.example
+
+# editor
+.idea/
