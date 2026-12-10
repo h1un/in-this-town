@@ -38,7 +38,7 @@ const LINES: Record<Lang, { lines: string[]; sign: string; cheer: string; board:
       "인사 빼먹으면 두더지가 땅속으로 끌고 감",
       "출시일엔 다 같이 풍선 파티를 함",
       "근데 나만 빼고",
-      "huss… huss… huss…",
+      "줴줴이야",
       "나는 내일 배포가 있으니까",
     ],
     sign: "출시 파티",
