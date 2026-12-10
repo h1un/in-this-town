@@ -120,6 +120,7 @@ export async function recordShort(
       stopped = true
       clearTimeout(guard)
       engine.setFrameHook(null)
+      engine.lock(false)
       rec.stop()
     }
     // whole short + slack, in case the last scene waits on a slow voice
@@ -132,21 +133,26 @@ export async function recordShort(
       const type = mime.split(";")[0]
       resolve({ blob: new Blob(parts, { type }), ext: type === "video/mp4" ? "mp4" : "webm", mime: type, at: Date.now() })
     }
-    rec.onerror = () => reject(new Error("record_failed"))
+    rec.onerror = () => {
+      engine.setFrameHook(null)
+      engine.lock(false)
+      reject(new Error("record_failed"))
+    }
 
     engine.loop(null)
     engine.setFrameHook((gl, st) => {
       c.drawImage(gl, 0, 0, W, H)
       drawCaption(c, st)
       const sec = (performance.now() - t0) / 1000
-      // the engine wraps back to scene 1 after the last one: that's the end
+      // once the last scene has played, any move off it (normally the wrap back to scene 1) is the end
       if (st.cur === last && last > 0) seenLast = true
-      else if (seenLast && st.cur === 0) stop()
+      else if (seenLast) stop()
       if (last === 0 && sec > total + 0.6) stop()
       opts.onProgress?.(Math.min(total, sec), total)
     })
     rec.start(500)
     engine.play(0)
+    engine.lock(true)
     if (opts.sound) bgm.restart()
   })
 }

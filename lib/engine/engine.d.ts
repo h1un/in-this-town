@@ -20,6 +20,7 @@ export type Engine = {
   totalDuration(): number
   setBoardPhoto(img: HTMLImageElement | HTMLCanvasElement | null): void
   setMayorStyle(style: MayorStyle | null): void
+  lock(on: boolean): void
   scriptToShots(text: string): Shot[]
   shotFromAi(r: unknown, say: string, fb: Shot, old?: Shot): Shot
   camFrom(preset: string, target?: string, at?: number[]): Shot["cam"]
