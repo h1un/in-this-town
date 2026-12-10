@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
@@ -11,6 +12,12 @@ const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
+
+export const metadata: Metadata = {
+  title: "In This Town · One line in, a blocky vertical short out",
+  description:
+    "Type one line and AI writes the script, codes every scene and voices it. A three.js engine plays it as a 9:16 short in your browser. Fix any scene, export the video, and publish it to a live stage built on Supabase Realtime.",
+}
 
 export default function RootLayout({
   children,
