@@ -19,9 +19,9 @@ export type Shot = {
 const LINES: Record<Lang, { lines: string[]; sign: string; cheer: string; board: [string, string] }> = {
   en: {
     lines: [
-      "In this town, the mayor is Supabase",
-      "So everyone says hello with 'select star'",
-      "Skip the hello and a mole drags you underground",
+      "In this town, the mayor is a goose",
+      "So everyone says hello with a honk",
+      "Skip the honk and a mole drags you underground",
       "On launch day, everyone throws a balloon party",
       "Except me",
       "huss… huss… huss…",
@@ -29,13 +29,13 @@ const LINES: Record<Lang, { lines: string[]; sign: string; cheer: string; board:
     ],
     sign: "LAUNCH PARTY",
     cheer: "Everyone!",
-    board: ["Our mayor", "Supabase"],
+    board: ["Our mayor", "Goose"],
   },
   ko: {
     lines: [
-      "이 마을에서는 이장님이 Supabase임",
-      "그래서 주민들 인사는 '셀렉트 별' 임",
-      "인사 빼먹으면 두더지가 땅속으로 끌고 감",
+      "이 마을에서는 이장님이 거위임",
+      "그래서 주민들 인사는 '꽥'임",
+      "꽥 안 하면 두더지가 땅속으로 끌고 감",
       "출시일엔 다 같이 풍선 파티를 함",
       "근데 나만 빼고",
       "줴줴이야",
@@ -43,7 +43,7 @@ const LINES: Record<Lang, { lines: string[]; sign: string; cheer: string; board:
     ],
     sign: "출시 파티",
     cheer: "다 같이!",
-    board: ["이장님", "Supabase"],
+    board: ["이장님", "거위"],
   },
 }
 
