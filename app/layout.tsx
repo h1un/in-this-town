@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next"
 import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 
@@ -42,6 +43,7 @@ export default function RootLayout({
         <ThemeProvider>
           <LangProvider>{children}</LangProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   )
