@@ -88,11 +88,10 @@ const DICT = {
     st: {
       title: "In This Town · Stage",
       here: (n: number) => `${n} here now`,
-      shorts: (n: number) => `${n} shorts`,
-      join: "Make yours at",
+      shorts: (n: number) => `${n} ${n === 1 ? "short" : "shorts"}`,
       empty: "No shorts yet. Make the first one!",
       sound: "Tap for sound",
-      back: "Make a short",
+      back: "Make yours",
       open: "Stage",
     },
     errors: {
@@ -184,10 +183,9 @@ const DICT = {
       title: "In This Town · 무대",
       here: (n: number) => `지금 접속 ${n}명`,
       shorts: (n: number) => `쇼츠 ${n}편`,
-      join: "여기서 만들어 봐",
       empty: "아직 쇼츠가 없어. 첫 번째로 만들어 봐!",
       sound: "눌러서 소리 켜기",
-      back: "쇼츠 만들기",
+      back: "만들러 가기",
       open: "무대",
     },
     errors: {

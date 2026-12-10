@@ -1,14 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { useLang } from "@/lib/i18n"
 import { renderUrl } from "@/lib/publish"
 import { createClient } from "@/lib/supabase/client"
 import { LangSwitch } from "@/components/lang-switch"
-
-const noop = () => () => {}
 
 type Video = { id: string; title: string; render_path: string | null; published_at: string | null }
 
@@ -21,7 +19,6 @@ export function StageFeed() {
   const [here, setHere] = useState(1)
   const [muted, setMuted] = useState(true)
   const bigRef = useRef<HTMLVideoElement>(null)
-  const host = useSyncExternalStore(noop, () => window.location.host, () => "")
 
   useEffect(() => {
     const supabase = createClient()
@@ -107,14 +104,12 @@ export function StageFeed() {
         </div>
 
         <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-5 rounded-2xl bg-white p-4 text-neutral-900">
-            <div className="flex flex-col gap-2">
-              <span className="text-2xl font-bold">{t.st.join}</span>
-              <Link href="/" className="text-lg underline underline-offset-4">
-                {host}
-              </Link>
-            </div>
-          </div>
+          <Link
+            href="/"
+            className="inline-flex min-h-14 items-center justify-center self-start rounded-full bg-white px-8 text-xl font-bold text-neutral-900 hover:bg-white/90"
+          >
+            {t.st.back} →
+          </Link>
           <ol className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
             {videos.map((v) => (
               <li key={v.id}>
