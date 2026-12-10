@@ -980,7 +980,7 @@
    "seed": 20261221
   },
   {
-   "say": "He cooked, so we do the dishes",
+   "say": "He cooked, so he tells us to do the dishes",
    "setup": "plaza",
    "min": 3.6,
    "cam": {
