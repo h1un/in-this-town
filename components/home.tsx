@@ -15,6 +15,7 @@ import { SceneList, type SceneActions, type SceneState } from "@/components/scen
 import { ShortsPlayer } from "@/components/shorts-player"
 import { Toast, useToast } from "@/components/toast"
 import { ExportPanel } from "@/components/export-panel"
+import { BoardPhotoPicker, type BoardPhoto } from "@/components/board-photo"
 import { publishShort } from "@/lib/publish"
 import type { Recording } from "@/lib/recorder"
 
@@ -39,6 +40,8 @@ export function Home() {
   const spokenRef = useRef(new Map<string, string>())
   const { toast, show, hide } = useToast()
   const [rec, setRec] = useState<Recording | null>(null)
+  const [photo, setPhoto] = useState<BoardPhoto | null>(null)
+  const photoRef = useRef<BoardPhoto | null>(null)
 
   const openRef = useRef(open)
   useEffect(() => {
@@ -47,6 +50,7 @@ export function Home() {
   // a new engine (language change) keeps looping the open scene
   const onEngine = useCallback((e: Engine | null) => {
     engineRef.current = e
+    if (e && photoRef.current) e.setBoardPhoto(photoRef.current.canvas)
     if (e && openRef.current >= 0) {
       e.loop(openRef.current)
       e.play(openRef.current)
@@ -313,6 +317,7 @@ export function Home() {
             <ExportPanel
               key={rec.at}
               rec={rec}
+              note={photo ? t.ph.publishNote : undefined}
               onPublish={async () => {
                 const engine = engineRef.current
                 await publishShort({
@@ -363,6 +368,15 @@ export function Home() {
                 ))}
               </div>
             </div>
+
+            <BoardPhotoPicker
+              photo={photo}
+              onChange={(p) => {
+                setPhoto(p)
+                photoRef.current = p
+                engineRef.current?.setBoardPhoto(p ? p.canvas : null)
+              }}
+            />
 
             <div className="flex flex-col gap-2">
               <label htmlFor="script" className="font-semibold">

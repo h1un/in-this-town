@@ -10,10 +10,11 @@ import { Button } from "@/components/ui/button"
 type Props = {
   rec: Recording
   onPublish: () => Promise<void>
+  note?: string
 }
 
 // After export: preview, download, and publish (one confirm, since it goes public).
-export function ExportPanel({ rec, onPublish }: Props) {
+export function ExportPanel({ rec, onPublish, note }: Props) {
   const { t } = useLang()
   const [step, setStep] = useState<"idle" | "confirm" | "publishing" | "done" | "failed">("idle")
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -52,6 +53,7 @@ export function ExportPanel({ rec, onPublish }: Props) {
           {step === "confirm" && (
             <div className="flex max-w-xs flex-col gap-2 rounded-xl border p-3 text-sm">
               {t.ex.confirm}
+              {note && <span className="font-medium">{note}</span>}
               <div className="flex gap-2">
                 <Button onClick={publish}>{t.ex.yes}</Button>
                 <Button variant="outline" onClick={() => setStep("idle")}>

@@ -18,6 +18,7 @@ export type Engine = {
   setFrameHook(fn: ((canvas: HTMLCanvasElement, state: { text: string; boxed: boolean; popAge: number; cur: number }) => void) | null): void
   prepareVoices(): Promise<unknown>
   totalDuration(): number
+  setBoardPhoto(img: HTMLImageElement | HTMLCanvasElement | null): void
   scriptToShots(text: string): Shot[]
   shotFromAi(r: unknown, say: string, fb: Shot, old?: Shot): Shot
   camFrom(preset: string, target?: string, at?: number[]): Shot["cam"]

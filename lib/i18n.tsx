@@ -94,6 +94,15 @@ const DICT = {
       back: "Make yours",
       open: "See all shorts",
     },
+    ph: {
+      label: "Mayor's billboard photo (optional)",
+      hint: "Puts a photo on the mayor's billboard. It only shows in scenes where the billboard is on screen, and it's recorded into the video.",
+      pick: "Choose a photo",
+      change: "Change photo",
+      remove: "Remove",
+      alt: "Billboard photo",
+      publishNote: "The billboard photo will be public too. Only use a photo of you, or one you have permission to share.",
+    },
     errors: {
       signed_out: "Couldn't sign you in. Refresh and try again.",
       daily_limit: "You've used today's AI limit. Editing and playback still work.",
@@ -187,6 +196,15 @@ const DICT = {
       sound: "눌러서 소리 켜기",
       back: "만들러 가기",
       open: "모아 보기",
+    },
+    ph: {
+      label: "이장님 팻말 사진 (선택)",
+      hint: "이장님 팻말에 사진을 넣어. 팻말이 화면에 나오는 장면에서만 보이고, 영상에도 그대로 찍혀.",
+      pick: "사진 고르기",
+      change: "사진 바꾸기",
+      remove: "빼기",
+      alt: "팻말 사진",
+      publishNote: "팻말 사진도 같이 공개돼. 내 사진이나 허락받은 사진만 써 줘.",
     },
     errors: {
       signed_out: "로그인을 못 했어. 새로고침하고 다시 해 줘.",
