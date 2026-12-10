@@ -230,12 +230,6 @@ export function Home() {
       shots[i] = { ...s, say: value, spoken: s.spokenEdited ? s.spoken : undefined }
       setMine({ ...cur, shots })
     },
-    spoken(i, value) {
-      const cur = base()
-      const shots = cur.shots.slice()
-      shots[i] = { ...shots[i], spoken: value, spokenEdited: true }
-      setMine({ ...cur, shots })
-    },
     commitText(i) {
       const s = short.shots[i]
       if (!s) return

@@ -13,7 +13,6 @@ export type SceneActions = {
   play(i: number): void
   toggle(i: number): void
   say(i: number, value: string): void
-  spoken(i: number, value: string): void
   commitText(i: number): void
   remake(i: number, dir: string): void
   field(i: number, k: number, value: string): void
@@ -31,7 +30,6 @@ type Props = {
   actions: SceneActions
 }
 
-const needsSpoken = (s: EditShot) => !!s.spokenEdited || /[0-9%]/.test(s.say) || (!!s.spoken && s.spoken.trim() !== s.say.trim())
 
 export function SceneList({ shots, states, current, open, busy, actions }: Props) {
   const { t } = useLang()
@@ -62,18 +60,6 @@ function SceneRow({ i, s, state, on, isOpen, busy, actions }: { i: number; s: Ed
             onChange={(e) => actions.say(i, e.target.value)}
             onBlur={() => actions.commitText(i)}
           />
-          {needsSpoken(s) && (
-            <label className="flex items-center gap-2 px-2 text-xs text-muted-foreground">
-              {t.ed.spoken}
-              <input
-                value={s.spoken ?? ""}
-                aria-label={t.ed.spokenAria(i + 1)}
-                className="h-7 flex-1 rounded-md border border-dashed bg-transparent px-2 text-sm"
-                onChange={(e) => actions.spoken(i, e.target.value)}
-                onBlur={() => actions.commitText(i)}
-              />
-            </label>
-          )}
           <span className="block px-2 text-xs text-muted-foreground">{status}</span>
         </div>
         <span className="flex gap-1">

@@ -46,8 +46,6 @@ const DICT = {
     sceneState: { rule: "simple staging", pending: "AI is directing…", ai: "AI scene", fail: "simple staging (AI didn't answer)" },
     ed: {
       caption: (n: number) => `Scene ${n} caption`,
-      spoken: "Reads",
-      spokenAria: (n: number) => `Scene ${n}: text the narrator reads`,
       playFrom: (n: number) => `Play from scene ${n}`,
       edit: (n: number) => `Edit scene ${n}`,
       collapse: (n: number) => `Close scene ${n}`,
@@ -155,8 +153,6 @@ const DICT = {
     sceneState: { rule: "기본 연출", pending: "AI가 짜는 중…", ai: "AI 연출", fail: "기본 연출 (AI 응답 없음)" },
     ed: {
       caption: (n: number) => `${n}번 장면 자막`,
-      spoken: "읽기",
-      spokenAria: (n: number) => `${n}번 장면 목소리가 읽는 글`,
       playFrom: (n: number) => `${n}번부터 재생`,
       edit: (n: number) => `${n}번 장면 고치기`,
       collapse: (n: number) => `${n}번 장면 접기`,
