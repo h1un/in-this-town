@@ -1,0 +1,32 @@
+import type { Shot } from "./samples"
+
+export type EngineEvent = "shot" | "fail" | "voice"
+
+export type Engine = {
+  setShots(shots: Shot[], from?: number): void
+  readonly shots: Shot[]
+  readonly current: number
+  readonly playing: boolean
+  play(i?: number): void
+  pause(): void
+  loop(i: number | null): void
+  setBoxed(on: boolean): void
+  setSound(on: boolean): void
+  setBoard(top?: string, big?: string): void
+  durationOf(shot: Shot): number
+  scriptToShots(text: string): Shot[]
+  shotFromAi(r: unknown, say: string, fb: Shot, old?: Shot): Shot
+  camFrom(preset: string, target?: string, at?: number[]): Shot["cam"]
+  dispose(): void
+}
+
+export function createEngine(opts: {
+  stage: HTMLElement
+  subEl: HTMLElement
+  barsEl: HTMLElement
+  lang?: "en" | "ko"
+  voice?: unknown
+  on?: (type: EngineEvent, arg: unknown) => void
+}): Engine
+
+export function koSpoken(text: string): string

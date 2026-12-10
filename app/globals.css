@@ -127,3 +127,17 @@
     @apply font-sans;
     }
 }
+/* ---------- 9:16 stage (3D engine) ---------- */
+.itt-stage{position:relative;height:min(78vh,760px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#9fd8ff;box-shadow:0 18px 50px -18px rgba(0,0,0,.45),0 0 0 8px #1b1c20}
+.itt-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.itt-bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:3}
+.itt-bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.45);overflow:hidden}
+.itt-bars i b{display:block;height:100%;width:0;background:#fff}
+.itt-badge{position:absolute;top:26px;left:14px;z-index:3;font:600 12px/1 "Noto Sans KR",sans-serif;color:#fff;background:rgba(0,0,0,.35);padding:6px 9px;border-radius:99px}
+.itt-sub{position:absolute;left:6%;right:6%;top:57%;z-index:3;transform:translateY(-50%);text-align:center;font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-size:clamp(30px,6.2vh,54px);line-height:1.25;color:#fff;-webkit-text-stroke:9px #111;paint-order:stroke fill;letter-spacing:-.01em;text-wrap:balance;word-break:keep-all}
+.itt-sub.pop{animation:itt-pop .22s cubic-bezier(.2,1.6,.4,1)}
+@keyframes itt-pop{from{transform:translateY(-50%) scale(.55)}to{transform:translateY(-50%) scale(1)}}
+.itt-sub.boxed{top:auto;bottom:15%;font-size:clamp(20px,4.4vh,34px);animation:none;-webkit-text-stroke:0;color:#111;background:#ffe14d;padding:.2em .5em;border-radius:10px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:88%}
+.itt-fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#123;font-weight:600}
+@media (max-width:640px){.itt-stage{height:min(70vh,640px)}}
+@media (prefers-reduced-motion:reduce){.itt-sub.pop{animation:none}}
