@@ -74,7 +74,17 @@ export function sampleShort(lang: Lang): { title: string; board: [string, string
     },
     { say: l4, setup: "plaza", min: 2.2, cam: { from: [8.6, 2.4, -4.5], to: [8.9, 2.3, -5.5], look: [11, 1.6, -12] }, act: [{ who: "hero", do: "dribble" }] },
     { say: l5, setup: "plaza", min: 3.2, cam: { from: [9.1, 2.7, -6.4], to: [9.6, 2.6, -7.6], look: [11, 2.1, -12] }, act: [{ who: "hero", do: "dribble" }] },
-    { say: l6, setup: "plaza", min: 3, cam: { from: [10.1, 2.7, -8.9], to: [10.3, 2.65, -9.5], look: [11, 2.5, -12] }, act: [{ who: "hero", do: "stare" }] },
+    {
+      // the hero works on a laptop while everyone else parties
+      say: l6,
+      setup: "plaza",
+      min: 3,
+      cam: { from: [10.4, 3.4, -7.4], to: [10.6, 3.1, -8.4], look: [11, 1.8, -12] },
+      act: [],
+      seed: 20261211,
+      code: `api.prop('table', 11, -10.9, 0.62); api.prop('laptop', 11, -10.9, 0.75, 1.1); api.hero.type(); api.hero.expr('tired');`,
+      fb: { act: [{ who: "hero", do: "stare" }] },
+    },
   ]
   return { title: l0, board: t.board, shots }
 }

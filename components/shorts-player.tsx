@@ -32,7 +32,11 @@ export function ShortsPlayer({ initial, badge, onEngine, onShot, onRecorded }: P
   const latest = useRef({ initial, onEngine, onShot })
   const [playing, setPlaying] = useState(true)
   const [boxed, setBoxed] = useState(false)
-  const [sound, setSound] = useState(false)
+  // sound is on by default; browsers only allow audio after the first tap or key, so it starts then
+  const [sound, setSound] = useState(true)
+  const soundRef = useRef(sound)
+  const playingRef = useRef(true)
+  const gestured = useRef(false)
   const [current, setCurrent] = useState(0)
   const [failed, setFailed] = useState(false)
 
@@ -63,7 +67,8 @@ export function ShortsPlayer({ initial, badge, onEngine, onShot, onRecorded }: P
         if (initial.board) engine.setBoard(initial.board[0], initial.board[1])
         engine.setShots(initial.shots.map((s) => ({ ...s })))
         setPlaying(true)
-        setSound(false)
+        // a language switch builds a new engine: keep the sound on if it already was
+        if (gestured.current && soundRef.current) engine.setSound(true)
         onEngine?.(engine)
       })
       .catch(() => setFailed(true))
@@ -75,6 +80,30 @@ export function ShortsPlayer({ initial, badge, onEngine, onShot, onRecorded }: P
       engineRef.current = null
     }
   }, [lang])
+
+  useEffect(() => {
+    soundRef.current = sound
+    playingRef.current = playing
+  }, [sound, playing])
+
+  useEffect(() => {
+    const start = async () => {
+      window.removeEventListener("pointerdown", start)
+      window.removeEventListener("keydown", start)
+      gestured.current = true
+      if (!soundRef.current) return
+      await ensureSession().catch(() => {})
+      if (!soundRef.current) return
+      engineRef.current?.setSound(true)
+      if (playingRef.current) bgm.resume()
+    }
+    window.addEventListener("pointerdown", start)
+    window.addEventListener("keydown", start)
+    return () => {
+      window.removeEventListener("pointerdown", start)
+      window.removeEventListener("keydown", start)
+    }
+  }, [])
 
   const playAll = () => {
     engineRef.current?.play(0)
