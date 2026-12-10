@@ -15,6 +15,9 @@ export type Engine = {
   setSound(on: boolean): void
   setBoard(top?: string, big?: string): void
   durationOf(shot: Shot): number
+  setFrameHook(fn: ((canvas: HTMLCanvasElement, state: { text: string; boxed: boolean; popAge: number; cur: number }) => void) | null): void
+  prepareVoices(): Promise<unknown>
+  totalDuration(): number
   scriptToShots(text: string): Shot[]
   shotFromAi(r: unknown, say: string, fb: Shot, old?: Shot): Shot
   camFrom(preset: string, target?: string, at?: number[]): Shot["cam"]

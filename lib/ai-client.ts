@@ -69,9 +69,16 @@ export async function streamScenes(
 // The engine's voice interface: prepare() fetches once, play() plays only [from, to] (dead air trimmed).
 type Prepared = { url: string; words: { w: string; s: number; e: number }[]; heard: string; duration: number }
 
+export type VoiceTap = { ctx: AudioContext; dest: MediaStreamAudioDestinationNode } | null
+
 export function createVoice() {
   let audio: HTMLAudioElement | null = null
+  let tap: VoiceTap = null
   return {
+    // while recording, voices also go into the recorder's audio track
+    setTap(t: VoiceTap) {
+      tap = t
+    },
     async prepare(text: string, lang: Lang): Promise<Prepared> {
       const j = await (await post("/api/voice", { text, lang })).json()
       const bytes = Uint8Array.from(atob(j.audio), (c) => c.charCodeAt(0))
@@ -83,6 +90,11 @@ export function createVoice() {
       const r = rate || 1
       a.preservesPitch = true
       a.playbackRate = r
+      if (tap) {
+        const src = tap.ctx.createMediaElementSource(a)
+        src.connect(tap.dest)
+        src.connect(tap.ctx.destination)
+      }
       return new Promise<void>((res) => {
         let timer: ReturnType<typeof setTimeout> | undefined
         const done = () => {

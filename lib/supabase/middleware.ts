@@ -38,9 +38,12 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims()
   const user = data?.claims
 
-  // Public: the home page (sample short). Visitors start making shorts with an anonymous sign-in.
+  // Public: the home page (sample short) and the stage feed. Visitors start making shorts with an anonymous sign-in.
   // API routes check the user themselves and answer 401 instead of redirecting.
-  const isPublic = request.nextUrl.pathname === '/' || request.nextUrl.pathname.startsWith('/api/')
+  const isPublic =
+    request.nextUrl.pathname === '/' ||
+    request.nextUrl.pathname === '/stage' ||
+    request.nextUrl.pathname.startsWith('/api/')
 
   if (
     !user &&

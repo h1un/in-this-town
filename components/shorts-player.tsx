@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react"
 import { createVoice, ensureSession } from "@/lib/ai-client"
 import type { Engine } from "@/lib/engine/engine"
 import type { Shot } from "@/lib/engine/samples"
+import { bgm } from "@/lib/bgm"
 import { useLang } from "@/lib/i18n"
+import { canRecord, recordShort, type Recording } from "@/lib/recorder"
 import { Button } from "@/components/ui/button"
 
 type Props = {
@@ -14,15 +16,19 @@ type Props = {
   badge?: string
   onEngine?: (engine: Engine | null) => void
   onShot?: (i: number) => void
+  onRecorded?: (rec: Recording) => void
 }
 
 // 9:16 stage that plays shots with the three.js engine.
-export function ShortsPlayer({ initial, badge, onEngine, onShot }: Props) {
+export function ShortsPlayer({ initial, badge, onEngine, onShot, onRecorded }: Props) {
   const { lang, t } = useLang()
   const stageRef = useRef<HTMLDivElement>(null)
   const subRef = useRef<HTMLDivElement>(null)
   const barsRef = useRef<HTMLDivElement>(null)
   const engineRef = useRef<Engine | null>(null)
+  const voiceRef = useRef<ReturnType<typeof createVoice> | null>(null)
+  const [recording, setRecording] = useState<{ sec: number; total: number } | null>(null)
+  const [recError, setRecError] = useState("")
   const latest = useRef({ initial, onEngine, onShot })
   const [playing, setPlaying] = useState(true)
   const [boxed, setBoxed] = useState(false)
@@ -45,7 +51,7 @@ export function ShortsPlayer({ initial, badge, onEngine, onShot }: Props) {
           subEl: subRef.current,
           barsEl: barsRef.current,
           lang,
-          voice: createVoice(),
+          voice: (voiceRef.current = createVoice()),
           on: (type, arg) => {
             if (type !== "shot") return
             setCurrent(arg as number)
@@ -63,6 +69,7 @@ export function ShortsPlayer({ initial, badge, onEngine, onShot }: Props) {
       .catch(() => setFailed(true))
     return () => {
       alive = false
+      bgm.pause()
       latest.current.onEngine?.(null)
       engineRef.current?.dispose()
       engineRef.current = null
@@ -72,13 +79,44 @@ export function ShortsPlayer({ initial, badge, onEngine, onShot }: Props) {
   const playAll = () => {
     engineRef.current?.play(0)
     setPlaying(true)
+    if (sound) bgm.restart()
   }
   const togglePause = () => {
     const e = engineRef.current
     if (!e) return
-    if (playing) e.pause()
-    else e.play()
+    if (playing) {
+      e.pause()
+      bgm.pause()
+    } else {
+      e.play()
+      if (sound) bgm.resume()
+    }
     setPlaying(!playing)
+  }
+  const exportVideo = async () => {
+    const e = engineRef.current
+    if (!e || recording) return
+    setRecError("")
+    if (!canRecord()) {
+      setRecError(t.ex.noRecorder)
+      return
+    }
+    setRecording({ sec: 0, total: Math.round(e.totalDuration()) })
+    try {
+      await ensureSession().catch(() => {})
+      const rec = await recordShort(e, voiceRef.current, {
+        sound: true,
+        onProgress: (sec, total) => setRecording({ sec: Math.floor(sec), total: Math.round(total) }),
+      })
+      e.setSound(true)
+      setSound(true)
+      setPlaying(false)
+      onRecorded?.(rec)
+    } catch {
+      setRecError(t.ex.noRecorder)
+    } finally {
+      setRecording(null)
+    }
   }
   const toggleCaptions = () => {
     engineRef.current?.setBoxed(!boxed)
@@ -90,9 +128,11 @@ export function ShortsPlayer({ initial, badge, onEngine, onShot }: Props) {
     if (sound) {
       e.setSound(false)
       setSound(false)
+      bgm.pause()
       return
     }
     setSound(true)
+    if (playing) bgm.resume()
     await ensureSession().catch(() => {})
     e.setSound(true)
   }
@@ -109,17 +149,26 @@ export function ShortsPlayer({ initial, badge, onEngine, onShot }: Props) {
         {t.scene(current + 1)}
       </p>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button onClick={playAll}>{t.playAll}</Button>
-        <Button variant="outline" onClick={togglePause} aria-pressed={!playing}>
+        <Button onClick={playAll} disabled={!!recording}>{t.playAll}</Button>
+        <Button variant="outline" onClick={togglePause} aria-pressed={!playing} disabled={!!recording}>
           {playing ? t.pause : t.resume}
         </Button>
-        <Button variant="outline" onClick={toggleSound} aria-pressed={sound}>
+        <Button variant="outline" onClick={toggleSound} aria-pressed={sound} disabled={!!recording}>
           {sound ? t.soundOff : t.soundOn}
         </Button>
         <Button variant="outline" onClick={toggleCaptions} aria-pressed={boxed}>
           {boxed ? t.captionsLine : t.captionsWord}
         </Button>
       </div>
+      {onRecorded && (
+        <div className="flex flex-col items-center gap-1">
+          <Button variant="secondary" onClick={exportVideo} disabled={!!recording}>
+            {recording ? t.ex.recording(recording.sec, recording.total) : t.ex.export}
+          </Button>
+          {recording && <p className="text-xs text-muted-foreground">{t.ex.recordNote}</p>}
+          {recError && <p className="text-xs text-destructive">{recError}</p>}
+        </div>
+      )}
       <p className="max-w-sm text-center text-sm text-muted-foreground">{t.stageHint}</p>
     </section>
   )

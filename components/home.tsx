@@ -14,6 +14,9 @@ import { LangSwitch } from "@/components/lang-switch"
 import { SceneList, type SceneActions, type SceneState } from "@/components/scene-list"
 import { ShortsPlayer } from "@/components/shorts-player"
 import { Toast, useToast } from "@/components/toast"
+import { ExportPanel } from "@/components/export-panel"
+import { publishShort } from "@/lib/publish"
+import type { Recording } from "@/lib/recorder"
 
 type Short = { title: string; board: [string, string]; shots: EditShot[]; states: SceneState[] }
 
@@ -34,6 +37,7 @@ export function Home() {
   const engineRef = useRef<Engine | null>(null)
   const spokenRef = useRef(new Map<string, string>())
   const { toast, show, hide } = useToast()
+  const [rec, setRec] = useState<Recording | null>(null)
 
   const openRef = useRef(open)
   useEffect(() => {
@@ -280,6 +284,9 @@ export function Home() {
         <span className="font-heading text-lg font-semibold">{t.appName}</span>
         <div className="flex items-center gap-3">
           <LangSwitch />
+          <Link href="/stage" className="text-sm underline-offset-4 hover:underline">
+            {t.st.open}
+          </Link>
           <Link href="/auth/login" className="text-sm underline-offset-4 hover:underline">
             {t.signIn}
           </Link>
@@ -294,10 +301,29 @@ export function Home() {
             badge={mine ? undefined : t.sample}
             onEngine={onEngine}
             onShot={setCurrent}
+            onRecorded={setRec}
           />
         </div>
 
         <div className="flex flex-col gap-5">
+          {rec && (
+            <ExportPanel
+              key={rec.at}
+              rec={rec}
+              onPublish={async () => {
+                const engine = engineRef.current
+                await publishShort({
+                  rec,
+                  idea,
+                  title: short.title,
+                  lang,
+                  board: short.board,
+                  shots: short.shots,
+                  durationOf: (x) => (engine ? engine.durationOf(x) : 3),
+                })
+              }}
+            />
+          )}
           <section className="flex flex-col gap-5 rounded-2xl border bg-card p-5" aria-label={t.ideaLabel}>
             <div className="flex flex-col gap-2">
               <label htmlFor="idea" className="font-semibold">
